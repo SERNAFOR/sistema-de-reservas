@@ -5,9 +5,9 @@ Servicio de Bienestar · CONAF.
 Maqueta de validación del sistema de reservas de las casas de veraneo del Servicio de
 Bienestar de CONAF, elaborada por la Unidad de Información y Análisis (UIA).
 
-**Ver la maqueta:** https://alvarozvjac.github.io/coipo_sistema-de-reservas/
+**Ver la maqueta:** https://alvarozvprofile.github.io/coipo_sistema-de-reservas/
 
-**Manual de usuario (PDF):** https://alvarozvjac.github.io/coipo_sistema-de-reservas/manual-usuario.pdf
+**Manual de usuario (PDF):** https://alvarozvprofile.github.io/coipo_sistema-de-reservas/manual-usuario.pdf
 
 > Demostración no operacional. Personas, RUT, reservas y fotografías son ficticios; las
 > casas y tarifas son las del llamado de verano 2027. Lo que se haga en la maqueta se guarda solo en el navegador de quien la usa.
