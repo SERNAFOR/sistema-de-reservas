@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { LogOut } from 'lucide-react'
+import { AvisoDemostracion } from './AvisoDemostracion.jsx'
 import { Banner } from './Banner.jsx'
 import { reiniciarDemo } from '../datos/servicio.js'
 import { CALIDADES } from '../lib/reglas.js'
@@ -89,6 +90,7 @@ export function Plantilla() {
           </div>
         </div>
       </header>
+      <AvisoDemostracion />
 
       {usuario.demostracion && (
         <p className="no-imprimir border-b border-alerta-700/20 bg-alerta-50 px-4 py-2 text-center text-[13px] text-alerta-700">

@@ -7,6 +7,7 @@ import { resolverIngreso } from '../lib/ingreso.js'
 import { formatearRut, rutValido } from '../lib/formato.js'
 import { INICIO, useSesion } from '../componentes/Perfil.jsx'
 import { MANUAL } from '../componentes/Plantilla.jsx'
+import { AvisoDemostracion } from '../componentes/AvisoDemostracion.jsx'
 import { Aviso, Boton, Campo, claseEntrada } from '../componentes/ui.jsx'
 
 /** a••••••@conaf.cl */
@@ -88,6 +89,7 @@ export function Ingreso() {
   return (
     <div className="flex min-h-dvh flex-col bg-fondo">
       <Banner />
+      <AvisoDemostracion />
 
       <main className="mx-auto w-full max-w-md flex-1 px-4 py-8 sm:py-12">
         <p className="text-[13px] font-semibold uppercase tracking-wide text-verde-700">Servicio de Bienestar · CONAF</p>
