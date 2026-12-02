@@ -5,7 +5,7 @@ import { REGIONES } from '../../datos/casas.js'
 import { misReservas, obtenerCasa, ocupacionesDe, nochesLiberadas, useDatos } from '../../datos/servicio.js'
 import { rangoFechas } from '../../lib/fechas.js'
 import { pesos, plural } from '../../lib/formato.js'
-import { CONDICIONES_USO, PARAMETROS, TRAMOS, nochesNoDisponibles, noches, tarifaPara, tramoDe, validarFechas } from '../../lib/reglas.js'
+import { PARAMETROS, condicionesDeUso, TRAMOS, nochesNoDisponibles, noches, tarifaPara, tramoDe, validarFechas } from '../../lib/reglas.js'
 import { Calendario } from '../../componentes/Calendario.jsx'
 import { rutaFoto } from '../../componentes/fotos.js'
 import { Aviso, Boton, Tarjeta } from '../../componentes/ui.jsx'
@@ -122,7 +122,7 @@ export function Casa() {
 
           <h2 className="mt-8 text-lg font-semibold text-tinta-900">Condiciones de uso</h2>
           <ul className="mt-3 list-disc space-y-1.5 pl-5 text-[15px] text-tinta-700 marker:text-tinta-400">
-            {CONDICIONES_USO.map((c) => (
+            {condicionesDeUso().map((c) => (
               <li key={c}>{c}</li>
             ))}
           </ul>

@@ -354,8 +354,8 @@
 <section>
   <h2>7. Oficina Central</h2>
   <p>
-    Ve todo el país y concentra la gestión administrativa. Tiene seis pestañas: Inicio, Cobros, Casas y
-    tarifas, Temporadas, Dashboard e Ingresadas por mí. También reserva, postula y gestiona a nombre de otra
+    Ve todo el país y concentra la gestión administrativa. Tiene siete pestañas: Inicio, Cobros, Casas y
+    tarifas, Temporadas, Dashboard, Configuración e Ingresadas por mí. También reserva, postula y gestiona a nombre de otra
     persona, igual que la encargada (punto 5).
   </p>
   <h3>7.1 Inicio nacional</h3>
@@ -394,6 +394,25 @@
   </p>
   <figure><img src="capturas/45-dashboard.jpg" alt="Dashboard" /><figcaption>Figura 25. Dashboard nacional.</figcaption></figure>
   <figure class="media"><img src="capturas/44-dashboard-asistidas.jpg" alt="Panel de reservas asistidas" /><figcaption>Figura 26. Panel «Reservas asistidas» del Dashboard.</figcaption></figure>
+  <h3>7.6 Configuración</h3>
+  <p>
+    Las reglas de Bienestar con que funcionan las reservas, ordenadas en pestañas: <strong>Reservas</strong>
+    (anticipación, reservas por mes, días de aseo, horarios, plazo para informar daños, noches por matrimonio),
+    <strong>Desistimiento y cobros</strong> (plazo para desistir sin costo, retiro anticipado, cuotas, formas de pago
+    de cada grupo y cuenta de las transferencias), <strong>Temporada alta</strong> (valores por defecto de cada
+    temporada nueva) y <strong>Reserva asistida</strong> (respaldo aceptado y si el adjunto es obligatorio). Las
+    tarifas no están aquí: siguen en Casas y tarifas (7.3).
+  </p>
+  <p>
+    Para cambiar una regla, <span class="boton">Cambiar</span>: el valor nuevo, <strong>desde cuándo rige</strong>
+    (hoy o una fecha futura) y el <strong>respaldo</strong> (resolución, memo o acuerdo). Las reservas ya
+    registradas conservan las reglas del día en que se hicieron. Un cambio con fecha futura queda programado
+    bajo la regla y se puede <span class="boton">Anular</span> mientras no rija; uno vigente se corrige con otro
+    cambio. <strong>Condiciones de uso</strong> muestra el texto que aceptará la persona en la fecha que se elija, e
+    <strong>Historial</strong>, cada cambio con el valor anterior, quién lo registró y su estado.
+  </p>
+  <figure><img src="capturas/47-configuracion-cambio.jpg" alt="Cambiar una regla" /><figcaption>Figura 27. Cambiar una regla: valor nuevo, desde cuándo rige y respaldo.</figcaption></figure>
+  <figure><img src="capturas/46-configuracion.jpg" alt="Configuración" /><figcaption>Figura 28. Un cambio programado, que se puede anular mientras no rija.</figcaption></figure>
 </section>
 
 <section>
@@ -403,12 +422,14 @@
     <tr><td>Al reservar</td><td>Reserva y paga por su cuenta</td><td colspan="2">Reservan y postulan a nombre de jubilados/as, otros servicios y de quien pida ayuda, con vía y respaldo</td></tr>
     <tr><td>Antes de llegar</td><td>Recibe comprobante y acta; puede desistir</td><td>Reenvía documentos o desiste a nombre de la persona</td><td>Registra las transferencias, que confirman la reserva</td></tr>
     <tr><td>Durante la estadía</td><td>Revisa el inventario: 12 horas para avisar</td><td>Sigue llegadas, salidas y ocupación</td><td>Bloquea una casa si hace falta</td></tr>
+    <tr><td>Cuando cambia una regla</td><td>Ve la regla nueva al reservar; sus reservas ya hechas no cambian</td><td>—</td><td>La registra en Configuración con fecha de vigencia y respaldo</td></tr>
     <tr><td>Después de salir</td><td>Envía el acta firmada a la encargada</td><td>Registra el acta firmada recibida</td><td>Registra actas firmadas y envía la nómina de descuentos a Remuneraciones</td></tr>
   </table>
 </section>
 
 <section>
   <h2>9. Reglas principales</h2>
+  <p>Son los valores de origen. Oficina Central puede cambiarlos en Configuración (7.6), con fecha de vigencia y respaldo.</p>
   <table>
     <tr><th style="width:20%">Tema</th><th>Regla</th><th style="width:26%">Fuente</th></tr>
     <tr><td>Confirmación</td><td>Automática si las fechas están libres y se cumplen las reglas; con transferencia, por confirmar hasta registrar el pago</td><td>Decisión de Bienestar y UIA</td></tr>
@@ -467,7 +488,7 @@
     personas ficticias terminan en <code>.invalid</code>. En «Reservar para otra persona», el botón «Maqueta:
     completar con datos de prueba» carga un funcionario/a ficticio de otro servicio público.
   </p>
-  <figure class="media"><img src="capturas/50-celular-asistida.jpg" alt="Vista de celular" style="width:34%" /><figcaption>Figura 27. La reserva asistida en un celular de 390 px.</figcaption></figure>
+  <figure class="media"><img src="capturas/50-celular-asistida.jpg" alt="Vista de celular" style="width:34%" /><figcaption>Figura 29. La reserva asistida en un celular de 390 px.</figcaption></figure>
 </section>
 
 </body>

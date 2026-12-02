@@ -23,6 +23,8 @@ import { InicioCentral } from './paginas/central/Inicio.jsx'
 import { Cobros } from './paginas/central/Cobros.jsx'
 import { CasasTarifas } from './paginas/central/Casas.jsx'
 import { Dashboard } from './paginas/central/Dashboard.jsx'
+import { Configuracion } from './paginas/central/Configuracion.jsx'
+import { cargarConfiguracion } from './datos/configuracion.js'
 import { ReservaAsistida } from './paginas/gestion/ReservaAsistida.jsx'
 import { PostulacionAsistida } from './paginas/gestion/PostulacionAsistida.jsx'
 import { Ingresadas } from './paginas/gestion/Ingresadas.jsx'
@@ -43,6 +45,7 @@ const sol = (el) => <Requiere perfil="solicitante">{el}</Requiere>
 const Enrutador = import.meta.env.MODE === 'pagina' ? MemoryRouter : BrowserRouter
 
 aplicarTema(temaGuardado())
+cargarConfiguracion()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
@@ -72,6 +75,7 @@ createRoot(document.getElementById('root')).render(
             <Route path="central/cobros" element={<Requiere perfil="central"><Cobros /></Requiere>} />
             <Route path="central/casas" element={<Requiere perfil="central"><CasasTarifas /></Requiere>} />
             <Route path="central/dashboard" element={<Requiere perfil="central"><Dashboard /></Requiere>} />
+            <Route path="central/configuracion" element={<Requiere perfil="central"><Configuracion /></Requiere>} />
  <Route path="gestion/reservar" element={<Requiere perfil={['encargada', 'central']}><ReservaAsistida /></Requiere>} />
             <Route path="gestion/postular" element={<Requiere perfil={['encargada', 'central']}><PostulacionAsistida /></Requiere>} />
             <Route path="gestion/ingresadas" element={<Requiere perfil={['encargada', 'central']}><Ingresadas /></Requiere>} />

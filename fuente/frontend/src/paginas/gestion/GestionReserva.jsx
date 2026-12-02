@@ -3,7 +3,7 @@ import { FileDown, Send } from 'lucide-react'
 import { desistirAPedido, reenviar, registrarActaFirmada } from '../../datos/asistida.js'
 import { fechaCorta, hoyISO, rangoFechas } from '../../lib/fechas.js'
 import { pesos } from '../../lib/formato.js'
-import { PARAMETROS, cargoDesistimiento, estadoReserva, limiteDesistimiento } from '../../lib/reglas.js'
+import { cargoDesistimiento, diaDeReserva, estadoReserva, limiteDesistimiento, reglaDeReserva } from '../../lib/reglas.js'
 import { REENVIOS, VIAS, accionesDisponibles, textoRespaldo, textoVia } from '../../lib/asistida.js'
 import { Aviso, Boton, Campo, claseEntrada } from '../../componentes/ui.jsx'
 import { ElegirVia } from './Formalizacion.jsx'
@@ -171,7 +171,7 @@ function Desistir({ reserva: r, gestor, onListo, onCancelar }) {
   const [detalle, setDetalle] = useState('')
   const [intento, setIntento] = useState(false)
   const cargo = cargoDesistimiento(r)
-  const limite = fechaCorta(limiteDesistimiento(r.entrada), true)
+  const limite = fechaCorta(limiteDesistimiento(r.entrada, diaDeReserva(r)), true)
   const errores = {
     via: VIAS[via] ? null : 'Indique por qué vía le pidió desistir.',
     via_detalle: via === 'otra' && !detalle.trim() ? 'Indique cuál fue la vía.' : null,
@@ -183,7 +183,7 @@ function Desistir({ reserva: r, gestor, onListo, onCancelar }) {
       </p>
       <p className={`mt-2 rounded-lg px-3 py-2 text-[15px] ${cargo ? 'bg-alerta-50 text-alerta-700' : 'bg-verde-50 text-verde-800'}`}>
         {cargo
-          ? `El plazo para desistir sin costo venció el ${limite} (${PARAMETROS.aviso_desistimiento_dias_habiles} días hábiles antes de la llegada): se cobra la estadía completa (${pesos(cargo)}), salvo fuerza mayor acreditada.`
+          ? `El plazo para desistir sin costo venció el ${limite} (${reglaDeReserva(r, 'aviso_desistimiento_dias_habiles')} días hábiles antes de la llegada): se cobra la estadía completa (${pesos(cargo)}), salvo fuerza mayor acreditada.`
           : `Dentro del plazo (hasta el ${limite}): no tiene costo.`}
       </p>
       <ElegirVia

@@ -8,7 +8,7 @@
  * Se carga bajo demanda (import dinámico) para no engrosar la carga inicial.
  */
 
-import { CALIDADES, PARAMETROS, PARENTESCOS, noches } from './reglas.js'
+import { CALIDADES, PARENTESCOS, noches, reglaDeReserva } from './reglas.js'
 import { fechaCorta, fechaLarga } from './fechas.js'
 import { pesos } from './formato.js'
 import { correoEncargada } from '../datos/usuarios.js'
@@ -83,8 +83,8 @@ export async function descargarActa(reserva, acta) {
     body: [
       ['Casa', `${reserva.casa.nombre} · ${reserva.casa.direccion}`],
       ['Reserva', `${reserva.codigo} · ${noches(reserva.entrada, reserva.salida)} noches · ${pesos(reserva.total)}`],
-      ['Ingreso (check-in)', `${fechaLarga(reserva.entrada)}, desde las ${PARAMETROS.hora_ingreso}`],
-      ['Salida (check-out)', `${fechaLarga(reserva.salida)}, hasta las ${PARAMETROS.hora_salida}`],
+      ['Ingreso (check-in)', `${fechaLarga(reserva.entrada)}, desde las ${reglaDeReserva(reserva, 'hora_ingreso')}`],
+      ['Salida (check-out)', `${fechaLarga(reserva.salida)}, hasta las ${reglaDeReserva(reserva, 'hora_salida')}`],
       ['Usuario/a responsable', `${t.nombre} · RUT ${t.rut}`],
       ['Calidad', `${CALIDADES[t.calidad]}${t.rol ? ' · ' + t.rol : ''}`],
       ['Contacto', [reserva.contacto?.telefono, reserva.contacto?.correo].filter(Boolean).join(' · ')],
@@ -136,7 +136,7 @@ export async function descargarActa(reserva, acta) {
   doc.setFont('helvetica', 'normal').setFontSize(9)
   doc.text(
     doc.splitTextToSize(
-      `Revise el inventario al ingresar. Tiene ${PARAMETROS.plazo_observaciones_horas} horas para informar cualquier daño o faltante preexistente por correo a la encargada regional (${correoEncargada(reserva.casa.region)}), adjuntando esta acta con la sección 4 completa; vencido ese plazo, la casa se entiende recibida conforme (Art. 13).`,
+      `Revise el inventario al ingresar. Tiene ${reglaDeReserva(reserva, 'plazo_observaciones_horas')} horas para informar cualquier daño o faltante preexistente por correo a la encargada regional (${correoEncargada(reserva.casa.region)}), adjuntando esta acta con la sección 4 completa; vencido ese plazo, la casa se entiende recibida conforme (Art. 13).`,
       ancho - 2 * M,
     ),
     M,

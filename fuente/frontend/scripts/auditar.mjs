@@ -1,4 +1,4 @@
-// Auditoría de interfaz: axe-core (WCAG 2.0/2.1/2.2 A y AA) en 18 pantallas, tema claro y oscuro,
+// Auditoría de interfaz: axe-core (WCAG 2.0/2.1/2.2 A y AA) en 19 pantallas, tema claro y oscuro,
 // a 1366 px, más el desborde horizontal a 320 px y una captura por pantalla y tema.
 // axe-core no es dependencia del proyecto: se pasa la ruta de su axe.min.js.
 //   npm run build && node scripts/auditar.mjs <ruta/axe.min.js> <carpeta de capturas>
@@ -14,7 +14,7 @@ const b = await chromium.launch({ channel: 'chrome' })
 const PANT = [
   [null, '/ingreso'], [null, '/iam/autorizar?client_id=reservas-casas-veraneo&redirect_uri=%2Fauth%2Fcallback&state=x'], [null, '/auth/callback?code=x&state=y'], [2, '/'], [2, '/casa/1'], [1, '/mis-reservas'], [2, '/sorteo'],
   [5, '/encargada'], [5, '/encargada/reservas'], [5, '/encargada/inventario'], [5, '/gestion/reservar'], [5, '/gestion/postular?rut=33.333.333-3'], [5, '/gestion/ingresadas'],
-  [6, '/central'], [6, '/central/cobros'], [6, '/central/casas'], [6, '/central/sorteo'], [6, '/central/dashboard'],
+  [6, '/central'], [6, '/central/cobros'], [6, '/central/casas'], [6, '/central/sorteo'], [6, '/central/dashboard'], [6, '/central/configuracion'],
 ]
 let total = 0, desbordes = 0, errores = []
 for (const tema of ['claro', 'oscuro']) {

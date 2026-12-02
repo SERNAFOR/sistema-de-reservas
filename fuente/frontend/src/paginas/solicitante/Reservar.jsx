@@ -7,9 +7,9 @@ import { fechaCorta, fechaLarga, rangoFechas } from '../../lib/fechas.js'
 import { pesos, plural } from '../../lib/formato.js'
 import {
   CALIDADES,
-  CONDICIONES_USO,
   PARAMETROS,
   PARENTESCOS,
+  condicionesDeUso,
   formasDePago,
   glosaTransferencia,
   limiteDesistimiento,
@@ -412,7 +412,7 @@ export function Reservar({ titular, gestor, casaId, onCambiar }) {
                 <details className="mt-3 rounded-lg bg-stone-50 px-4 py-3">
                   <summary className="cursor-pointer text-[15px] font-medium text-verde-800">Condiciones de uso de la casa</summary>
                   <ul className="mt-2 list-disc space-y-1 pl-5 text-[15px] text-tinta-700">
-                    {CONDICIONES_USO.map((c) => (
+                    {condicionesDeUso().map((c) => (
                       <li key={c}>{c}</li>
                     ))}
                   </ul>

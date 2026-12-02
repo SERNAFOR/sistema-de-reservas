@@ -14,6 +14,9 @@ Cada hecho con cómo se comprobó. Lo que no se pudo comprobar está al final.
 | Pages publica `main`, carpeta `/`, modo `legacy`; el repositorio es público | API de GitHub (`/repos/.../pages` y `/repos/...`) |
 | Los datos de prueba cumplen `docs/DATOS_DE_PRUEBA.md` de la fábrica: RUT de Clave Única 11.111.111-1 a 88.888.888-8, correos `.invalid`, teléfonos `+56 9 0000 NNNN` | lectura de `datos/usuarios.js` y las semillas |
 
+| Configuración (02-12-2026): 49 pruebas unitarias y 108 comprobaciones e2e en verde; lint en 70 errores; axe-core da 0 violaciones en 19 pantallas, tema claro y oscuro, y ninguna desborda a 320 px | `npm test`, `npm run build && npm run e2e`, `npm run lint`, `scripts/auditar.mjs` |
+| Las 6 pestañas de Configuración y sus diálogos (formas de pago, cuenta, sí/no, anular), con cambios vigentes, programados y anulados, dan 0 violaciones de axe-core en ambos temas | un recorrido ad hoc con axe-core, más las capturas mirando el tema oscuro |
+
 ## Lo que no se comprobó
 
 - **Lectores de pantalla.** axe-core no reemplaza una prueba con NVDA o VoiceOver.

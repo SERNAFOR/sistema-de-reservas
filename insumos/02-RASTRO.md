@@ -113,6 +113,12 @@ Todas las decisiones de diseño, con su fecha y fuente, están en `fuente/docs/D
   (simulado), como el aplicativo; se retira el ingreso con RUT, nombre y código. El perfil sale
   del rol del IAM o, sin rol, de la nómina del personal de CONAF. Detalle en
   `fuente/docs/DECISIONES.md`, «Ingreso por el COIPO IAM».
+- 2026-12-02 · Decisión de Álvaro Zegers: las reglas de Bienestar para reservar y administrar
+  las casas se configuran en una pestaña «Configuración» de Oficina Central, cada cambio con
+  fecha de vigencia y respaldo; las reservas registradas conservan las reglas del día en que se
+  hicieron. Revisa la parte de D10 que retiraba los parámetros editables. Las tarifas siguen en
+  «Casas y tarifas». Detalle en `fuente/docs/DECISIONES.md`, «Configuración de reglas en
+  Oficina Central».
 - 2026-12-02 · Rediseño de la reserva asistida aprobado por Álvaro Zegers con las
   recomendaciones de la UIA: sin ingreso propio para jubilados/as y otros servicios; vía en toda
   reserva asistida y respaldo para esas dos calidades; la encargada gestiona su región y lo que
