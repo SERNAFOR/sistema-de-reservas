@@ -102,6 +102,13 @@ Todas las decisiones de diseño, con su fecha y fuente, están en `fuente/docs/D
   `pagina.mjs` que copia los scripts en línea, prioridad del banner y reglas de oxlint del
   Zen. No se reaplica el `color-scheme`: el diseño del 06-11 no tiene tema oscuro (el
   estándar de interfaz se adoptó el 12-11).
+- 2026-12-02 · Decisiones de Álvaro Zegers para `coipo_reserva_bienestar`: el personal de
+  CONAF entra por el COIPO IAM (D9; la maqueta conserva su ingreso con RUT y código como
+  maqueta); se retira del aplicativo lo construido que el diseño del 06-11 no tiene: etapa,
+  parámetros editables con vigencia y plantillas de correo editables (D10). En el rediseño de
+  la reserva asistida, el encargado registra la vía por la que la persona pidió la reserva o
+  el desistimiento (aceptado). Detalle en `fuente/docs/PLAN-coipo_reserva_bienestar.md` y
+  `fuente/docs/PROMPT-rediseno-reserva-asistida.md`.
 
 ## Verificación de la maqueta
 

@@ -183,7 +183,7 @@ Lista estos puntos al final como preguntas para Bienestar.
 | `reservas-casas-diseno-0611.html` → `index.html` de la raíz | El archivo nombrado no está en el repositorio |
 | Se nombran archivos y módulos concretos (`Ingreso.jsx`, `Perfil.jsx`, `ReservaAsistida.jsx`, `lib/sorteo.js`) | Para que quien lo ejecute no tenga que adivinar dónde está cada cosa |
 | Respaldo: tipo y referencia obligatorios, adjunto opcional, solo metadatos en la maqueta, dos parámetros | El original lo exigía en un punto y lo dejaba pendiente en otro |
-| **Agregado, para que decidas:** el encargado registra la vía por la que la persona pidió la reserva o el desistimiento | No está en el diseño del 06-11 (entró el 12-11 y salió con la vuelta atrás). Lo propongo porque es la mitad de la formalización que pide el punto 2; si no lo quieres, se borra de los puntos 2 y 3 |
+| Agregado y aceptado por Álvaro Zegers (02-12-2026): el encargado registra la vía por la que la persona pidió la reserva o el desistimiento | No estaba en el diseño del 06-11 (entró el 12-11 y salió con la vuelta atrás); es la mitad de la formalización que pide el punto 2 |
 | Jubilados/as y otros servicios pagan siempre por transferencia | Es lo que hace `formasDePago()`; el original no lo decía |
 | Desistimiento asistido registra la vía; «reenviar» deja una notificación nueva | El original no lo precisaba y el envío es simulado |
 | Vacantes de otro servicio respetan los 15 días, como parámetro y pregunta | El original permitía turnos que su anticipación máxima prohíbe |

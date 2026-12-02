@@ -39,6 +39,9 @@ diseño del 06-11:
 
 ### Decisiones nuevas
 
+**Resueltas el 02-12-2026 por Álvaro Zegers:** D9, con el COIPO IAM; D10, se retira todo lo
+construido fuera de la especificación (hecho en la carpeta local: ver su `docs/CONSTRUCCION.md`).
+
 | # | Decisión | Quién | Propuesta |
 |---|---|---|---|
 | D9 | La maqueta del 06-11 ingresa con RUT y código de 6 dígitos al correo. La fábrica pide el COIPO IAM para funcionarios (`AGENTS.md`, capacidad 101: «los funcionarios entran por el COIPO IAM») | Álvaro Zegers y Luis Monsalve | En el aplicativo, el personal de CONAF entra por el COIPO IAM; la pantalla conserva el diseño validado salvo el paso del código. Jubilados/as y otros servicios no entran (rediseño) |
