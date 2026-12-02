@@ -132,40 +132,7 @@ export const EXTERNO_DEMO = {
   telefono: '+56 9 0000 1187',
 }
 
-/** Accesos rápidos de la maqueta, en el orden en que se muestran. */
-export const ACCESOS_DEMO = [
-  { etiqueta: 'Afiliada', id: 1 },
-  { etiqueta: 'Afiliada a plazo fijo', id: 2 },
-  { etiqueta: 'No afiliado', id: 4 },
-  { etiqueta: 'Encargada regional', id: 5 },
-  { etiqueta: 'Oficina Central', id: 6 },
-  { etiqueta: 'Mantenimiento UIA', id: 7 },
-]
-
-const normalizarRut = (r) => String(r).replace(/[^0-9kK]/g, '').toUpperCase()
-
-export const buscarEnNomina = (rut) => NOMINA.find((p) => normalizarRut(p.rut) === normalizarRut(rut)) ?? null
-
 export const porId = (id) => NOMINA.find((p) => p.id === id) ?? null
-
-const palabras = (t) =>
-  String(t)
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .split(/\s+/)
-    .filter((x) => x.length > 1)
-
-/**
- * El nombre escrito coincide con la nómina si tiene al menos nombre y un
- * apellido, y todas sus palabras están en el nombre registrado
- * (sin distinguir tildes ni mayúsculas).
- */
-export function nombreCoincide(escrito, registrado) {
-  const e = palabras(escrito)
-  const r = new Set(palabras(registrado))
-  return e.length >= 2 && e.every((x) => r.has(x))
-}
 
 /**
  * Correo de la encargada regional, al que el usuario envía las observaciones

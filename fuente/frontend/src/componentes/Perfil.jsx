@@ -6,8 +6,9 @@ const CLAVE = 'reserva_veraneo_sesion_v3'
 const Contexto = createContext(null)
 
 /**
- * Sesión de la maqueta. Guarda quién ingresó: una persona de la nómina, por su id.
- * En producción la sesión la emite el backend tras validar el código.
+ * Sesión de la maqueta. Guarda quién ingresó por el COIPO IAM simulado: una persona de la
+ * nómina, por su id (datos/iam.js). En el aplicativo la sesión la emite el backend tras el
+ * canje con el IAM (patrón BFF).
  */
 function leer() {
   try {

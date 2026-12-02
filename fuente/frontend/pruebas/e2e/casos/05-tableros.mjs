@@ -5,7 +5,7 @@ const anchoSobrante = (p) => p.evaluate(() => document.documentElement.scrollWid
 
 export default async function ({ BASE, paginaNueva, comprobar }) {
   const p = await paginaNueva(390, 844)
-  await ingresar(p, PERSONAS.encargada.rut, PERSONAS.encargada.nombre)
+  await ingresar(p, PERSONAS.encargada)
   comprobar(await p.getByRole('link', { name: 'Ingresadas por mí' }).isVisible(), 'la encargada tiene «Ingresadas por mí» en el menú')
   await p.getByRole('link', { name: 'Ingresadas por mí' }).click()
   const filas = p.locator('main ul').first().locator('li')
@@ -19,7 +19,7 @@ export default async function ({ BASE, paginaNueva, comprobar }) {
   comprobar(p.errores.length === 0, 'ingresadas: sin errores de página')
 
   const q = await paginaNueva()
-  await ingresar(q, PERSONAS.central.rut, PERSONAS.central.nombre)
+  await ingresar(q, PERSONAS.central)
   await q.goto(BASE + '/central/dashboard')
   const panel = q.getByRole('heading', { name: 'Reservas asistidas' })
   comprobar(await panel.isVisible(), 'el Dashboard tiene el panel de reservas asistidas')

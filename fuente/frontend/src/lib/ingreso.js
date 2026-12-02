@@ -1,33 +1,44 @@
 /**
- * Quién puede ingresar al sistema (rediseño del 02-12-2026, Álvaro Zegers, UIA).
+ * Quién entra y con qué perfil, a partir de lo que devuelve el COIPO IAM.
  *
- * Ingresan solo el personal de CONAF que está en la nómina —afiliado/a activo/a, afiliado/a a
- * plazo fijo y trabajador/a no afiliado/a— y los perfiles de Bienestar y la UIA. Los
- * afiliados/as jubilados/as y los funcionarios/as de otros servicios públicos ya no tienen
- * ingreso propio: sus reservas las registra el encargado regional o el encargado nacional.
+ * Desde el 02-12-2026 (Álvaro Zegers, UIA) la maqueta se ingresa como el aplicativo: con la
+ * cuenta institucional del COIPO IAM (D9), ya no con RUT, nombre y código. El simulador del
+ * IAM está en `datos/iam.js`; aquí solo la regla, pura.
  *
- * Un RUT fuera de la nómina, un RUT de jubilado/a y un nombre que no coincide reciben el MISMO
- * mensaje, en el mismo paso: el ingreso no puede servir para averiguar quién está registrado.
+ * - El perfil de Bienestar y la UIA sale SOLO del `role` que el IAM asignó para esta aplicación.
+ * - Sin rol, entra como solicitante quien la nómina dice que es personal de CONAF: afiliado/a
+ *   activo/a, a plazo fijo o trabajador/a no afiliado/a.
+ * - Jubilados/as y funcionarios/as de otros servicios públicos no tienen cuenta institucional:
+ *   sus reservas las registra el encargado regional o el encargado nacional (reserva asistida).
+ *
+ * [PENDIENTE] Los nombres de los roles se fijan al registrar la aplicación en el IAM
+ * (prompts/15-registrar-en-el-iam.md de coipo_master_produccion), con Luis Monsalve.
  */
 
 /** Calidades de la nómina que ingresan como solicitante (plazo fijo es un afiliado con `plazo_fijo`). */
 export const CALIDADES_CON_INGRESO = ['afiliado', 'no_afiliado']
 
-export const MENSAJE_SIN_INGRESO =
-  'No encontramos a una persona con ese RUT y ese nombre en la nómina de CONAF. Revise los datos. ' +
-  'Si es afiliado/a jubilado/a o funcionario/a de otro servicio público, o necesita ayuda, pida su ' +
-  'reserva al encargado regional de Bienestar.'
+/** Rol del IAM → perfil de la aplicación. */
+export const PERFIL_POR_ROL = {
+  encargado_regional: 'encargada',
+  encargado_nacional: 'central',
+  mantenimiento_uia: 'uia',
+}
+
+export const MENSAJE_SIN_ACCESO =
+  'Ingresó al COIPO IAM, pero su cuenta no tiene acceso a Casas de Veraneo: no figura en la nómina del ' +
+  'personal de CONAF ni tiene un rol de Bienestar en esta aplicación. Si necesita una reserva, pídasela al ' +
+  'encargado regional de Bienestar.'
 
 /**
- * Resuelve un intento de ingreso con RUT y nombre.
- * @param {{ rut: string, nombre: string }} datos
- * @param {(rut: string) => object | null} buscar  busca en la nómina por RUT
- * @param {(escrito: string, registrado: string) => boolean} coincide  compara el nombre
- * @returns {{ persona: object } | { error: string }}
+ * El perfil con que entra una cuenta del IAM, o null si no entra.
+ * @param {{ role?: string | null } | null} claims  lo que devolvió el IAM
+ * @param {object | null} persona  la persona de la nómina que corresponde a la cuenta
  */
-export function resolverIngreso(datos, buscar, coincide) {
-  const persona = buscar(datos.rut)
-  if (!persona || !coincide(datos.nombre, persona.nombre)) return { error: MENSAJE_SIN_INGRESO }
-  if (persona.perfil === 'solicitante' && !CALIDADES_CON_INGRESO.includes(persona.calidad)) return { error: MENSAJE_SIN_INGRESO }
-  return { persona }
+export function perfilDeIngreso(claims, persona) {
+  if (!claims || !persona) return null
+  const porRol = PERFIL_POR_ROL[claims.role]
+  if (porRol) return persona.perfil === porRol ? porRol : null
+  if (claims.role) return null
+  return persona.perfil === 'solicitante' && CALIDADES_CON_INGRESO.includes(persona.calidad) ? 'solicitante' : null
 }

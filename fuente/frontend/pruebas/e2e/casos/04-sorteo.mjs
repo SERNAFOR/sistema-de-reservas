@@ -11,7 +11,7 @@ async function buscar(p, rut) {
 
 export default async function ({ BASE, paginaNueva, comprobar }) {
   const p = await paginaNueva(390, 844)
-  await ingresar(p, PERSONAS.encargada.rut, PERSONAS.encargada.nombre)
+  await ingresar(p, PERSONAS.encargada)
   comprobar(await p.getByRole('link', { name: 'Postular al sorteo por un jubilado/a' }).isVisible(), 'el inicio de la encargada ofrece postular por un jubilado/a')
   await p.getByRole('link', { name: 'Postular al sorteo por un jubilado/a' }).click()
 
@@ -49,7 +49,7 @@ export default async function ({ BASE, paginaNueva, comprobar }) {
 
   // El jubilado/a no tiene acceso a «Temporadas»; el personal de CONAF sigue postulando solo.
   const q = await paginaNueva()
-  await ingresar(q, PERSONAS.plazoFijo.rut, PERSONAS.plazoFijo.nombre)
+  await ingresar(q, PERSONAS.plazoFijo)
   await q.goto(BASE + '/sorteo')
   comprobar(await q.getByRole('button', { name: 'Enviar postulación' }).isVisible(), 'el personal de CONAF sigue postulando por su cuenta')
   comprobar(!(await q.getByText('Cómo le pidió postular').isVisible()), 'sin formalización cuando postula la persona misma')

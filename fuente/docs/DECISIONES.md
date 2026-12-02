@@ -50,7 +50,31 @@ cuando se contradicen.
 - En el código: `porConfirmar(r)` en `lib/reglas.js` (transferencia sin pago registrado) y
   `registrarPago` en `datos/servicio.js`, que confirma y envía el acta.
 
-## Ingreso (ajuste 1, 20-10-2026)
+## Ingreso por el COIPO IAM (02-12-2026)
+
+Decisión de Álvaro Zegers (UIA): la maqueta se ingresa como el aplicativo, con la cuenta
+institucional del COIPO IAM. Reemplaza el ingreso con RUT, nombre y código al correo (el
+ajuste 1, abajo, queda como historia) y la parte de D9 que lo conservaba en la maqueta.
+
+1. «Ingresar con COIPO IAM» lleva a la pantalla del IAM con `client_id`, `redirect_uri` y un
+   `state` de un solo uso. En la maqueta el IAM está simulado (`datos/iam.js`): cuentas
+   ficticias, contraseña `maqueta`.
+2. El IAM vuelve a `/auth/callback` con un `code` de un solo uso. La aplicación valida el
+   `state`, canjea el `code` y recibe `sub`, `username`, `email`, `role` y `region_id`.
+3. El perfil sale del `role` de esta aplicación: `encargado_regional` → encargada,
+   `encargado_nacional` → Oficina Central, `mantenimiento_uia` → UIA. Sin rol, entra a
+   reservar quien la nómina dice que es personal de CONAF (afiliado/a activo/a, a plazo fijo o
+   no afiliado/a). Cualquier otra cuenta ve «Su cuenta no tiene acceso a esta aplicación»,
+   que orienta al encargado regional (`lib/ingreso.js`).
+4. Jubilados/as y funcionarios/as de otros servicios públicos no tienen cuenta institucional:
+   siguen por la reserva asistida.
+5. Cancelar en el IAM, un `state` ajeno o un `code` ya usado terminan sin sesión.
+
+[PENDIENTE con Luis Monsalve] los nombres de los roles y del atributo `region_id` se fijan al
+registrar la aplicación en el IAM (`prompts/15-registrar-en-el-iam.md` de la fábrica). En el
+aplicativo el canje lo hace el backend (patrón BFF) y el token no llega al navegador.
+
+## Ingreso (ajuste 1, 20-10-2026) — reemplazado el 02-12-2026 por el COIPO IAM
 
 1. Pregunta inicial: "¿Es usted funcionario/a de CONAF?"
    - **Sí** (incluye afiliados jubilados): RUT y nombre. El sistema busca el RUT en las

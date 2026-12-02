@@ -27,7 +27,7 @@ async function reservaDeJubilado(p, BASE) {
 
 export default async function ({ BASE, paginaNueva, comprobar }) {
   const p = await paginaNueva(390, 844)
-  await ingresar(p, PERSONAS.encargada.rut, PERSONAS.encargada.nombre)
+  await ingresar(p, PERSONAS.encargada)
   await reservaDeJubilado(p, BASE)
   const gestion = p.getByRole('region', { name: 'Gestionar a nombre de la persona' })
   comprobar(await gestion.isVisible(), 'el comprobante ofrece gestionar a nombre de la persona')
@@ -57,7 +57,7 @@ export default async function ({ BASE, paginaNueva, comprobar }) {
 
   // Acta firmada, desde «Reservas de la región»
   const q = await paginaNueva()
-  await ingresar(q, PERSONAS.encargada.rut, PERSONAS.encargada.nombre)
+  await ingresar(q, PERSONAS.encargada)
   await q.goto(BASE + '/encargada/reservas')
   await q.getByRole('tab', { name: /Finalizada/ }).click()
   const filas = q.locator('tbody tr')

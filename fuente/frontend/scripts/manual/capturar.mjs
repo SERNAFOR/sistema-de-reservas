@@ -69,15 +69,14 @@ async function elegirNoches(p, llegada = 7, salida = 10) {
 let p = await paginaNueva()
 await ir(p, '/ingreso')
 await capturar(p, '01-ingreso')
-await p.getByLabel('RUT').fill('11.111.111-1')
-await p.getByLabel('Nombre y apellidos').fill('María Fuentes Rojas')
-await boton(p, 'Continuar').click()
-await capturar(p, '02-codigo')
-await ir(p, '/ingreso')
-await p.getByLabel('RUT').fill('33.333.333-3')
-await p.getByLabel('Nombre y apellidos').fill('Hernán Soto Valenzuela')
-await boton(p, 'Continuar').click()
-await capturar(p, '03-sin-ingreso')
+await boton(p, 'Ingresar con COIPO IAM').click()
+await p.getByRole('button', { name: /^mfuentes/ }).click()
+await capturar(p, '02-iam')
+// Una cuenta del IAM fuera de la nómina: no entra.
+await p.getByRole('button', { name: /^rbravo/ }).click()
+await boton(p, 'Ingresar').click()
+await p.getByText('Su cuenta no tiene acceso').waitFor()
+await capturar(p, '03-sin-acceso')
 
 // ---------- 2. Solicitante ----------
 await como(p, 'paula', '/')

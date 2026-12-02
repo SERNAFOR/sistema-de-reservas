@@ -90,7 +90,8 @@
   <p>
     El sistema sirve para reservar las 22 casas de veraneo del Servicio de Bienestar de CONAF, postular
     al sorteo de temporada alta y administrar cobros, casas, tarifas e inventarios. Nadie elige su perfil:
-    lo determina el RUT, cruzado con las nóminas de CONAF y de Bienestar.
+    lo determinan la cuenta institucional del COIPO IAM, con el rol que tenga en esta aplicación, y la
+    nómina de personal de CONAF.
   </p>
   <table>
     <tr><th style="width:20%">Perfil</th><th style="width:36%">Quién</th><th>Qué hace</th></tr>
@@ -110,19 +111,26 @@
 
 <section>
   <h2>2. Ingreso</h2>
-  <p>Entran con su RUT el personal de CONAF y los encargados de Bienestar.</p>
+  <p>
+    Entran el personal de CONAF y los encargados de Bienestar, con su cuenta institucional del
+    <strong>COIPO IAM</strong>, el servicio de identidades de CONAF: el mismo usuario y contraseña de las
+    demás aplicaciones institucionales.
+  </p>
   <ol>
-    <li>Escriba su RUT y su nombre y apellidos, y pulse <span class="boton">Continuar</span>.</li>
-    <li>Escriba el código de 6 dígitos que llega al correo registrado en la nómina. Vence en 10 minutos y se puede pedir otro.</li>
+    <li>Pulse <span class="boton">Ingresar con COIPO IAM</span>.</li>
+    <li>En la pantalla del COIPO IAM, escriba su usuario institucional y su contraseña, y pulse <span class="boton">Ingresar</span>.</li>
+    <li>El sistema vuelve a Casas de Veraneo con la sesión abierta, en el inicio de su perfil.</li>
   </ol>
   <figure><img src="capturas/01-ingreso.jpg" alt="Pantalla de ingreso" /><figcaption>Figura 1. Pantalla de ingreso. Desde el pie también se descarga este manual.</figcaption></figure>
-  <figure><img src="capturas/02-codigo.jpg" alt="Código enviado al correo" /><figcaption>Figura 2. El código enviado al correo. En la maqueta se muestra en pantalla, porque no se envían correos.</figcaption></figure>
+  <figure><img src="capturas/02-iam.jpg" alt="Pantalla del COIPO IAM" /><figcaption>Figura 2. La pantalla del COIPO IAM. En la maqueta está simulada y muestra cuentas de prueba.</figcaption></figure>
   <p>
-    Si el RUT no está en la nómina de personal, o el nombre no coincide, el mensaje es siempre el mismo,
-    para no revelar quién está registrado, y orienta a pedir la reserva al encargado regional. Es lo que ve
-    un jubilado/a o un funcionario/a de otro servicio que intente entrar.
+    El perfil lo da el COIPO IAM: el rol de encargado regional, de Oficina Central o de mantenimiento UIA
+    que la cuenta tenga en esta aplicación. Una cuenta sin rol entra a reservar si la nómina dice que es
+    personal de CONAF (afiliado/a activo/a, a plazo fijo o no afiliado/a). Cualquier otra cuenta ve un
+    mensaje que la orienta a pedir la reserva al encargado regional. Los jubilados/as y los funcionarios/as
+    de otros servicios públicos no tienen cuenta institucional: su reserva la registra el encargado (punto 5).
   </p>
-  <figure><img src="capturas/03-sin-ingreso.jpg" alt="RUT sin ingreso" /><figcaption>Figura 3. Un afiliado jubilado intenta ingresar: el sistema lo orienta a su encargado regional.</figcaption></figure>
+  <figure><img src="capturas/03-sin-acceso.jpg" alt="Cuenta sin acceso" /><figcaption>Figura 3. Una cuenta del COIPO IAM fuera de la nómina: el sistema no abre sesión y la orienta a su encargado regional.</figcaption></figure>
 </section>
 
 <section>
@@ -434,19 +442,22 @@
     Sistema (sigue la configuración del equipo), Claro y Oscuro. La elección queda guardada en el navegador.
   </p>
   <p>
-    En la pantalla de ingreso, el recuadro «Maqueta · probar como» entra directo con una persona ficticia de
-    cada perfil: Afiliada, Afiliada a plazo fijo, No afiliado, Encargada regional, Oficina Central y
-    Mantenimiento UIA. También se puede ingresar con RUT y nombre; el código se muestra en pantalla.
+    El COIPO IAM de la maqueta es simulado: no valida cuentas reales. En su pantalla, el recuadro
+    «Maqueta · cuentas de prueba» completa el formulario con una cuenta ficticia de cada perfil; la
+    contraseña de todas es <code>maqueta</code>.
   </p>
   <table>
-    <tr><th style="width:22%">RUT</th><th>Persona</th></tr>
-    <tr><td>11.111.111-1</td><td>María Fuentes Rojas, afiliada</td></tr>
-    <tr><td>22.222.222-2</td><td>Paula Ortiz Cárcamo, afiliada a plazo fijo</td></tr>
-    <tr><td>33.333.333-3</td><td>Hernán Soto Valenzuela, afiliado jubilado (no ingresa: se usa en la reserva asistida)</td></tr>
-    <tr><td>55.555.555-5</td><td>Carolina Núñez Vidal, encargada regional de Valparaíso</td></tr>
-    <tr><td>66.666.666-6</td><td>Patricia Herrera Muñoz, Oficina Central</td></tr>
+    <tr><th style="width:22%">Usuario</th><th>Persona</th></tr>
+    <tr><td>mfuentes</td><td>María Fuentes Rojas, afiliada (RUT 11.111.111-1)</td></tr>
+    <tr><td>portiz</td><td>Paula Ortiz Cárcamo, afiliada a plazo fijo (22.222.222-2)</td></tr>
+    <tr><td>jpavez</td><td>Jorge Pavez Contreras, trabajador no afiliado (44.444.444-4)</td></tr>
+    <tr><td>cnunez</td><td>Carolina Núñez Vidal, encargada regional de Valparaíso (55.555.555-5)</td></tr>
+    <tr><td>pherrera</td><td>Patricia Herrera Muñoz, Oficina Central (66.666.666-6)</td></tr>
+    <tr><td>dlagos</td><td>Diego Lagos Mena, mantenimiento UIA</td></tr>
+    <tr><td>rbravo</td><td>Cuenta fuera de la nómina: no tiene acceso</td></tr>
   </table>
   <p>
+    Hernán Soto Valenzuela (33.333.333-3), afiliado jubilado, no tiene cuenta: se usa en la reserva asistida.
     Son RUT de prueba de Clave Única: ninguna persona real tiene un RUT de esa forma. Los correos de las
     personas ficticias terminan en <code>.invalid</code>. En «Reservar para otra persona», el botón «Maqueta:
     completar con datos de prueba» carga un funcionario/a ficticio de otro servicio público.

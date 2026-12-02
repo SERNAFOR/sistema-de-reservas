@@ -15,6 +15,12 @@ Fuentes: `coipo_master_produccion` @ `dcb1b8d` (2026-11-25), `coipo_jueces` v2.0
 `.semilla` declara solo `adopta: interfaz`, sin `fabrica:`: `j12` sale NO_APLICA y se cuenta
 como supresión, con su fila en [`DEUDA.md`](../../DEUDA.md).
 
+**Después de la alineación, el mismo día:** la maqueta ingresa por el COIPO IAM simulado
+(`datos/iam.js`, `paginas/iam/`), como pide la fábrica para los funcionarios
+(`capacidades/clave-unica/ARQUITECTURA.md`, punto 1: «Los funcionarios entran por el COIPO IAM») y como hacía la versión del 25-11 (§4, más abajo), ahora sin etapas y con todos
+los perfiles. axe-core sobre 18 pantallas (las 16 más el IAM y la vuelta con error): 0
+violaciones en los dos temas. Pruebas: 38 unitarias y 95 comprobaciones e2e.
+
 ### Gate, antes y después
 
 | | Comprobaciones | Bloqueantes | Avisos | Supresiones |

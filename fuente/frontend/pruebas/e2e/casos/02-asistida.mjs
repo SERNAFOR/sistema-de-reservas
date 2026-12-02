@@ -23,7 +23,7 @@ const anchoSobrante = (p) => p.evaluate(() => document.documentElement.scrollWid
 export default async function ({ BASE, paginaNueva, comprobar }) {
   // --- Jubilado/a, en el celular ---
   let p = await paginaNueva(390, 844)
-  await ingresar(p, PERSONAS.encargada.rut, PERSONAS.encargada.nombre)
+  await ingresar(p, PERSONAS.encargada)
   await p.goto(BASE + '/gestion/reservar')
   await p.getByLabel('RUT de la persona').fill(PERSONAS.jubilado.rut)
   await p.getByRole('button', { name: 'Buscar en la nómina' }).click()
@@ -53,7 +53,7 @@ export default async function ({ BASE, paginaNueva, comprobar }) {
 
   // --- Otro servicio público, con la vía «otra» ---
   p = await paginaNueva()
-  await ingresar(p, PERSONAS.central.rut, PERSONAS.central.nombre)
+  await ingresar(p, PERSONAS.central)
   await p.goto(BASE + '/gestion/reservar')
   await p.getByRole('radio', { name: /otro servicio público/ }).click()
   await p.getByRole('button', { name: /Maqueta: completar con datos de prueba/ }).click()
@@ -77,7 +77,7 @@ export default async function ({ BASE, paginaNueva, comprobar }) {
 
   // --- Afiliada de CONAF: no se pide respaldo y sigue el enlace de aceptación ---
   p = await paginaNueva()
-  await ingresar(p, PERSONAS.encargada.rut, PERSONAS.encargada.nombre)
+  await ingresar(p, PERSONAS.encargada)
   await p.goto(BASE + '/gestion/reservar')
   await p.getByLabel('RUT de la persona').fill(PERSONAS.plazoFijo.rut)
   await p.getByRole('button', { name: 'Buscar en la nómina' }).click()

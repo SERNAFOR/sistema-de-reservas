@@ -6,6 +6,8 @@ import { aplicarTema, temaGuardado } from './componentes/BotonTema.jsx'
 import { INICIO, ProveedorSesion, useSesion } from './componentes/Perfil.jsx'
 import { Plantilla } from './componentes/Plantilla.jsx'
 import { Ingreso } from './paginas/Ingreso.jsx'
+import { IamSimulado } from './paginas/iam/IamSimulado.jsx'
+import { Callback } from './paginas/iam/Callback.jsx'
 import { Buscar } from './paginas/solicitante/Buscar.jsx'
 import { Casa } from './paginas/solicitante/Casa.jsx'
 import { Reservar } from './paginas/solicitante/Reservar.jsx'
@@ -48,6 +50,8 @@ createRoot(document.getElementById('root')).render(
       <ProveedorSesion>
         <Routes>
           <Route path="ingreso" element={<Ingreso />} />
+          <Route path="iam/autorizar" element={<IamSimulado />} />
+          <Route path="auth/callback" element={<Callback />} />
           <Route
             element={
               <Requiere>

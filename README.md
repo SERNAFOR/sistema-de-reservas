@@ -14,21 +14,26 @@ Bienestar de CONAF, elaborada por la Unidad de Información y Análisis (UIA).
 
 ## Cómo probarla
 
-En la pantalla de ingreso, el recuadro **«Maqueta · probar como»** carga una persona de
-cada perfil; presione **Continuar** y use el código que aparece en pantalla (la maqueta no
-envía correos).
+Se ingresa como en el aplicativo: **«Ingresar con COIPO IAM»** lleva a la pantalla del IAM de
+CONAF, que en la maqueta está **simulada**. Ahí el recuadro «Maqueta · cuentas de prueba»
+completa el usuario de cada perfil; la contraseña de todas es `maqueta`.
+
+| Usuario | Persona |
+|---|---|
+| `mfuentes`, `portiz`, `jpavez` | afiliada, afiliada a plazo fijo y trabajador no afiliado: entran a reservar |
+| `cnunez` | encargada regional de Valparaíso |
+| `pherrera` | Oficina Central |
+| `dlagos` | Mantenimiento UIA (en construcción) |
+| `rbravo` | cuenta fuera de la nómina: no tiene acceso |
+
+Jubilados/as y funcionarios/as de otros servicios públicos no tienen cuenta institucional: sus
+reservas las registra la encargada regional u Oficina Central («Reservar para otra persona»).
 
 | Perfil | Qué se puede probar |
 |---|---|
-| Afiliada, afiliada a plazo fijo, jubilado, no afiliado | Buscar casa, reservar (con planilla se confirma al instante; con transferencia queda «por confirmar» hasta que Oficina Central registra el pago), acta de entrega, mis reservas, desistimiento y postulación al sorteo en «Temporadas» (verano o invierno, cuando Oficina Central la habilita) |
-| Otro servicio público | Reserva con hasta 15 días de anticipación, tarifa diferenciada y pago por transferencia (Art. 9); no postula al sorteo |
+| Afiliada, afiliada a plazo fijo, no afiliado | Buscar casa, reservar (con planilla se confirma al instante; con transferencia queda «por confirmar» hasta que Oficina Central registra el pago), acta de entrega, mis reservas, desistimiento y postulación al sorteo en «Temporadas» (verano o invierno, cuando Oficina Central la habilita) |
 | Encargada regional | Llegadas y salidas, ocupación, reservas de la región, inventario, acta de entrega y reserva a nombre de otra persona |
 | Oficina Central | Alertas, nómina de descuentos, registro de transferencias (confirma la reserva), casas (retiro y reincorporación), tarifas (digitadas o por planilla Excel/CSV), bloqueos de fechas, temporadas altas (habilitar la postulación de verano o invierno) y sorteo de cada una, reserva a nombre de otra persona y dashboard |
-
-También puede ingresar con su propio RUT y nombre eligiendo «Sí»: como la maqueta no
-tiene nóminas reales, un RUT válido que no está en la nómina de prueba entra como
-afiliado/a activo/a de demostración de la Región Metropolitana. El RUT solo queda en el
-navegador de quien lo escribe.
 
 **Sorteo de temporada alta:** la postulación de verano 2027 está abierta y la de invierno
 2027 todavía no se habilita. Postule como afiliada en «Temporadas»; luego, como Oficina

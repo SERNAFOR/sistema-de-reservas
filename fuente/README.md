@@ -11,8 +11,8 @@ Descanso (propuesta de actualización, octubre 2026)**.
 
 | Paso | Perfil | Estado |
 |---|---|---|
-| 0 | Ingreso con RUT y código al correo | Construido |
-| 1 | Solicitante (afiliado, plazo fijo, jubilado, no afiliado, otro servicio público) | Construido |
+| 0 | Ingreso por el COIPO IAM (simulado en la maqueta, desde el 02-12-2026) | Construido |
+| 1 | Solicitante (afiliado, plazo fijo, no afiliado); jubilados/as y otros servicios, por reserva asistida | Construido |
 | 2 | Encargada regional: inicio, reservas e inventario | Construido |
 | 3 | Oficina Central: inicio nacional, cobros (la transferencia registrada confirma la reserva), casas (retiro), tarifas (pantalla o planilla Excel/CSV), bloqueos, dashboard | Construido |
 | 3b | Oficina Central: temporadas altas (verano e invierno), habilitación de la postulación y sorteo de cada una | Construido |

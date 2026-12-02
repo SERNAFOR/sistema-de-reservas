@@ -44,7 +44,7 @@ construido fuera de la especificación (hecho en la carpeta local: ver su `docs/
 
 | # | Decisión | Quién | Propuesta |
 |---|---|---|---|
-| D9 | La maqueta del 06-11 ingresa con RUT y código de 6 dígitos al correo. La fábrica pide el COIPO IAM para funcionarios (`AGENTS.md`, capacidad 101: «los funcionarios entran por el COIPO IAM») | Álvaro Zegers y Luis Monsalve | En el aplicativo, el personal de CONAF entra por el COIPO IAM; la pantalla conserva el diseño validado salvo el paso del código. Jubilados/as y otros servicios no entran (rediseño) |
+| D9 | La maqueta del 06-11 ingresa con RUT y código de 6 dígitos al correo. La fábrica pide el COIPO IAM para funcionarios (`capacidades/clave-unica/ARQUITECTURA.md`, punto 1: «Los funcionarios entran por el COIPO IAM»; hasta el 02-12-2026 aquí se citaba «`AGENTS.md`, capacidad 101», que no lo dice) | Álvaro Zegers y Luis Monsalve | En el aplicativo, el personal de CONAF entra por el COIPO IAM; la pantalla conserva el diseño validado salvo el paso del código. Jubilados/as y otros servicios no entran (rediseño). Desde el 02-12-2026 también la maqueta ingresa por el COIPO IAM (simulado): ver `fuente/docs/DECISIONES.md`, «Ingreso por el COIPO IAM» |
 | D10 | Qué se hace con lo construido fuera de la especificación: `CambiarParametro`, `GuardarPlantilla` y la etapa | Álvaro Zegers | Retirar la etapa; conservar parámetros y plantillas editables solo si el perfil Mantenimiento UIA los va a usar (hoy «en construcción»); si no, retirarlos |
 
 ## Lo que falta decidir

@@ -18,7 +18,7 @@ Bienestar CONAF. Sin backend, sin base de datos y sin correo: el estado vive en 
 | Capas | `lib/` reglas puras (reglamento, sorteo, reserva asistida, indicadores, fechas); `datos/servicio.js` imita la futura API sobre `localStorage`; `paginas/` por perfil; `componentes/` comunes. Sin capas hexagonales ni TypeScript | VERIFICADO |
 | Configuración | ninguna variable de entorno. `npm run build:pagina` (`vite.config.js`, modo `pagina`) incrusta imágenes y código, y `scripts/pagina.mjs` lo junta en un único HTML | VERIFICADO |
 | Esquema y migraciones | no hay. Clave de datos `reserva_veraneo_v15`; sesión `reserva_veraneo_sesion_v3`; tema `coipo_tema` | VERIFICADO |
-| Autenticación | simulada: RUT y nombre, con un código que se muestra en pantalla. Jubilados/as y funcionarios/as de otros servicios no ingresan (reserva asistida) | VERIFICADO |
+| Autenticación | COIPO IAM **simulado** en el navegador (`datos/iam.js`, `paginas/iam/`): `state` y `code` de un solo uso, perfil por `role` o por la nómina (`lib/ingreso.js`). Sesión `{ id }` en `localStorage`; el `state` y los códigos, en `sessionStorage`. Jubilados/as y funcionarios/as de otros servicios no ingresan (reserva asistida) | VERIFICADO |
 | Auditoría | no hay | VERIFICADO |
 | Docker y despliegue | no hay compose ni Dockerfile. Se publica en **GitHub Pages**, modo `legacy`, rama `main`, carpeta `/`: lo que se publica es el `index.html` de la raíz, generado con `npm run build:pagina` | VERIFICADO (API de GitHub, 2026-12-02) |
 | CI/CD | no hay `.github/`. Ningún workflow corre pruebas, lint ni el gate | VERIFICADO |

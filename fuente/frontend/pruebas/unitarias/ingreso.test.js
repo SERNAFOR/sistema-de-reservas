@@ -1,42 +1,96 @@
-// Quién puede ingresar (rediseño del 02-12-2026). Con la nómina de demostración de la maqueta.
+// Ingreso por el COIPO IAM simulado (02-12-2026): quién entra, con qué perfil, y el canje de
+// un solo uso. Con la nómina de demostración de la maqueta.
 // Correr: npm test  (node --test, sin dependencias)
-import { test } from 'node:test'
+import { test, beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
-import { MENSAJE_SIN_INGRESO, resolverIngreso } from '../../src/lib/ingreso.js'
-import { NOMINA, buscarEnNomina, nombreCoincide } from '../../src/datos/usuarios.js'
+import { MENSAJE_SIN_ACCESO, perfilDeIngreso } from '../../src/lib/ingreso.js'
+import { NOMINA } from '../../src/datos/usuarios.js'
+import { CLAVE_MAQUETA, CUENTAS, autenticarEnIam, canjearCodigo, sesionDeClaims, urlDeAutorizacion, urlDeCancelacion } from '../../src/datos/iam.js'
 
-const intentar = (rut, nombre) => resolverIngreso({ rut, nombre }, buscarEnNomina, nombreCoincide)
+// sessionStorage en memoria: node no lo trae.
+const memoria = new Map()
+globalThis.sessionStorage = {
+  getItem: (k) => (memoria.has(k) ? memoria.get(k) : null),
+  setItem: (k, v) => memoria.set(k, String(v)),
+  removeItem: (k) => memoria.delete(k),
+}
+beforeEach(() => memoria.clear())
+
 const persona = (calidad, perfil = 'solicitante') => NOMINA.find((p) => p.calidad === calidad && p.perfil === perfil)
 
-test('ingresan las tres calidades del personal de CONAF', () => {
-  const afiliada = persona('afiliado')
+/** Recorre el flujo completo y devuelve la sesión o el error. */
+function entrar(username, password = CLAVE_MAQUETA) {
+  const q = new URLSearchParams(urlDeAutorizacion().split('?')[1])
+  const r = autenticarEnIam({ username, password, redirect_uri: q.get('redirect_uri'), state: q.get('state') })
+  if (r.error) return r
+  const vuelta = new URLSearchParams(r.destino.split('?')[1])
+  const c = canjearCodigo({ code: vuelta.get('code'), state: vuelta.get('state') })
+  return c.claims ? sesionDeClaims(c.claims) : c
+}
+
+const idDe = (username) => CUENTAS.find((c) => c.username === username).nomina
+
+test('las tres calidades del personal de CONAF entran como solicitante, sin rol', () => {
   const plazoFijo = NOMINA.find((p) => p.perfil === 'solicitante' && p.plazo_fijo)
-  const noAfiliado = persona('no_afiliado')
-  for (const p of [afiliada, plazoFijo, noAfiliado]) assert.equal(intentar(p.rut, p.nombre).persona?.id, p.id, p.nombre)
+  for (const p of [persona('afiliado'), plazoFijo, persona('no_afiliado')]) assert.equal(perfilDeIngreso({ role: null }, p), 'solicitante', p.nombre)
 })
 
-test('ingresan los perfiles de Bienestar y la UIA', () => {
-  for (const perfil of ['encargada', 'central', 'uia']) {
+test('el perfil de Bienestar y la UIA sale del rol del IAM', () => {
+  for (const [role, perfil] of [
+    ['encargado_regional', 'encargada'],
+    ['encargado_nacional', 'central'],
+    ['mantenimiento_uia', 'uia'],
+  ]) {
     const p = NOMINA.find((x) => x.perfil === perfil)
-    assert.equal(intentar(p.rut, p.nombre).persona?.perfil, perfil)
+    assert.equal(perfilDeIngreso({ role }, p), perfil)
   }
 })
 
-test('un jubilado/a de la nómina no ingresa, y recibe el mensaje genérico', () => {
-  const jubilado = persona('jubilado')
-  assert.deepEqual(intentar(jubilado.rut, jubilado.nombre), { error: MENSAJE_SIN_INGRESO })
+test('un rol que no corresponde a la persona, o de otra aplicación, no entra', () => {
+  assert.equal(perfilDeIngreso({ role: 'encargado_nacional' }, persona('afiliado')), null)
+  assert.equal(perfilDeIngreso({ role: 'otra_aplicacion' }, persona('afiliado')), null)
 })
 
-test('un RUT fuera de la nómina (otro servicio, o cualquiera) recibe el mismo mensaje', () => {
-  assert.deepEqual(intentar('99.999.999-9', 'Andrea Molina Pizarro'), { error: MENSAJE_SIN_INGRESO })
+test('un jubilado/a no entra, aunque tuviera cuenta', () => {
+  assert.equal(perfilDeIngreso({ role: null }, persona('jubilado')), null)
 })
 
-test('un nombre que no coincide recibe el mismo mensaje: no revela que el RUT existe', () => {
-  const afiliada = persona('afiliado')
-  assert.deepEqual(intentar(afiliada.rut, 'Otra Persona Cualquiera'), { error: MENSAJE_SIN_INGRESO })
+test('una cuenta fuera de la nómina no entra', () => {
+  assert.equal(perfilDeIngreso({ role: null }, null), null)
+  assert.deepEqual(entrar('rbravo'), { error: 'sin_acceso' })
 })
 
-test('el mensaje orienta al encargado regional sin nombrar a nadie', () => {
-  assert.match(MENSAJE_SIN_INGRESO, /encargado regional de Bienestar/)
-  for (const p of NOMINA) assert.ok(!MENSAJE_SIN_INGRESO.includes(p.nombre))
+test('cada cuenta de prueba con acceso abre la sesión de su persona', () => {
+  for (const u of ['mfuentes', 'portiz', 'jpavez', 'cnunez', 'pherrera', 'dlagos']) assert.equal(entrar(u).id, idDe(u), u)
+})
+
+test('contraseña o usuario incorrectos: el mismo error, sin código', () => {
+  assert.deepEqual(entrar('mfuentes', 'otra'), { error: 'Usuario o contraseña incorrectos.' })
+  assert.deepEqual(entrar('nadie'), { error: 'Usuario o contraseña incorrectos.' })
+})
+
+test('el código y el state son de un solo uso', () => {
+  const q = new URLSearchParams(urlDeAutorizacion().split('?')[1])
+  const r = autenticarEnIam({ username: 'mfuentes', password: CLAVE_MAQUETA, redirect_uri: q.get('redirect_uri'), state: q.get('state') })
+  const vuelta = new URLSearchParams(r.destino.split('?')[1])
+  const datos = { code: vuelta.get('code'), state: vuelta.get('state') }
+  assert.ok(canjearCodigo(datos).claims)
+  assert.deepEqual(canjearCodigo(datos), { error: 'estado' })
+})
+
+test('un state ajeno no abre sesión', () => {
+  urlDeAutorizacion()
+  assert.deepEqual(canjearCodigo({ code: 'x', state: 'otro' }), { error: 'estado' })
+})
+
+test('cancelar en el IAM vuelve sin sesión', () => {
+  const q = new URLSearchParams(urlDeAutorizacion().split('?')[1])
+  const vuelta = new URLSearchParams(urlDeCancelacion(q.get('redirect_uri'), q.get('state')).split('?')[1])
+  assert.deepEqual(canjearCodigo({ state: vuelta.get('state'), error: vuelta.get('error') }), { error: 'cancelado' })
+})
+
+test('las cuentas de prueba son ficticias y el mensaje sin acceso no nombra a nadie', () => {
+  for (const c of CUENTAS) assert.match(c.email, /\.invalid$/, c.username)
+  assert.match(MENSAJE_SIN_ACCESO, /encargado regional de Bienestar/)
+  for (const p of NOMINA) assert.ok(!MENSAJE_SIN_ACCESO.includes(p.nombre))
 })

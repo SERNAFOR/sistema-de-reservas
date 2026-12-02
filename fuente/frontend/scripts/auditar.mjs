@@ -1,4 +1,4 @@
-// Auditoría de interfaz: axe-core (WCAG 2.0/2.1/2.2 A y AA) en 16 pantallas, tema claro y oscuro,
+// Auditoría de interfaz: axe-core (WCAG 2.0/2.1/2.2 A y AA) en 18 pantallas, tema claro y oscuro,
 // a 1366 px, más el desborde horizontal a 320 px y una captura por pantalla y tema.
 // axe-core no es dependencia del proyecto: se pasa la ruta de su axe.min.js.
 //   npm run build && node scripts/auditar.mjs <ruta/axe.min.js> <carpeta de capturas>
@@ -12,7 +12,7 @@ const s = await preview({ preview: { port: 4194, strictPort: true }, logLevel: '
 const B = 'http://localhost:4194'
 const b = await chromium.launch({ channel: 'chrome' })
 const PANT = [
-  [null, '/ingreso'], [2, '/'], [2, '/casa/1'], [1, '/mis-reservas'], [2, '/sorteo'],
+  [null, '/ingreso'], [null, '/iam/autorizar?client_id=reservas-casas-veraneo&redirect_uri=%2Fauth%2Fcallback&state=x'], [null, '/auth/callback?code=x&state=y'], [2, '/'], [2, '/casa/1'], [1, '/mis-reservas'], [2, '/sorteo'],
   [5, '/encargada'], [5, '/encargada/reservas'], [5, '/encargada/inventario'], [5, '/gestion/reservar'], [5, '/gestion/postular?rut=33.333.333-3'], [5, '/gestion/ingresadas'],
   [6, '/central'], [6, '/central/cobros'], [6, '/central/casas'], [6, '/central/sorteo'], [6, '/central/dashboard'],
 ]
@@ -30,7 +30,7 @@ for (const tema of ['claro', 'oscuro']) {
     const r = await p.evaluate(() => axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } }))
     const v = r.violations.map((x) => `${x.id}×${x.nodes.length}${x.id === 'color-contrast' ? ' [' + x.nodes.slice(0, 3).map((n) => n.target.join(' ') + ' ' + (n.any[0]?.data?.contrastRatio ?? '')).join(' | ') + ']' : ''}`)
     total += r.violations.length
-    const nombre = `${tema}${ruta.replace(/[/?=.]/g, '_')}`
+    const nombre = `${tema}${ruta.split('?')[0].replace(/[/.]/g, '_')}`
     await p.screenshot({ path: join(OUT, nombre + '.png') })
     await p.setViewportSize({ width: 320, height: 800 }); await p.waitForTimeout(200)
     const sobra = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)

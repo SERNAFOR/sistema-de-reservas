@@ -109,6 +109,10 @@ Todas las decisiones de diseño, con su fecha y fuente, están en `fuente/docs/D
   la reserva asistida, el encargado registra la vía por la que la persona pidió la reserva o
   el desistimiento (aceptado). Detalle en `fuente/docs/PLAN-coipo_reserva_bienestar.md` y
   `fuente/docs/PROMPT-rediseno-reserva-asistida.md`.
+- 2026-12-02 · Decisión de Álvaro Zegers: la maqueta también se ingresa por el COIPO IAM
+  (simulado), como el aplicativo; se retira el ingreso con RUT, nombre y código. El perfil sale
+  del rol del IAM o, sin rol, de la nómina del personal de CONAF. Detalle en
+  `fuente/docs/DECISIONES.md`, «Ingreso por el COIPO IAM».
 - 2026-12-02 · Rediseño de la reserva asistida aprobado por Álvaro Zegers con las
   recomendaciones de la UIA: sin ingreso propio para jubilados/as y otros servicios; vía en toda
   reserva asistida y respaldo para esas dos calidades; la encargada gestiona su región y lo que
