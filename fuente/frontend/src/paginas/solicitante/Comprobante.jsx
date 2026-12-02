@@ -21,6 +21,9 @@ export function Comprobante() {
   useDatos()
   const { codigo } = useParams()
   const [p] = useSearchParams()
+  // Los hooks van antes del return temprano: si la reserva desaparece (p. ej., al reiniciar los
+  // datos de prueba) React no puede cambiar la cantidad de hooks entre renders.
+  const { usuario } = useSesion()
   const r = obtenerReserva(codigo)
   if (!r) return <p>No encontramos la reserva {codigo}.</p>
 
@@ -28,7 +31,6 @@ export function Comprobante() {
   const nueva = p.get('nueva') === '1'
   const n = noches(r.entrada, r.salida)
   const region = REGIONES.find((x) => x.codigo === r.casa.region)?.nombre
-  const { usuario } = useSesion()
   const gestion = usuario.perfil !== 'solicitante'
   const planilla = r.forma_pago.tipo === 'planilla'
 

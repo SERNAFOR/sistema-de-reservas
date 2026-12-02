@@ -14,6 +14,7 @@ export function Banner() {
         alt="CONAF · Unidad de Información y Análisis"
         width={3032}
         height={177}
+        fetchPriority="high"
         className="block h-14 w-auto max-w-none object-cover object-left lg:h-auto lg:w-full lg:max-w-full"
       />
       <div className="absolute inset-y-0 left-[29%] hidden flex-col justify-center pl-6 text-white lg:flex">

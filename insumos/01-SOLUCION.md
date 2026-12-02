@@ -72,7 +72,7 @@ Todos con datos ficticios de la maqueta. Cada uno tiene una prueba automática
 (Playwright) que se corre en computador (1366 px) y en teléfono (390 × 844); la tabla de
 correspondencia está en `02-RASTRO.md`.
 
-- **C1 · Ingreso.** Dado el RUT ficticio de la afiliada María (13.457.902-1), cuando
+- **C1 · Ingreso.** Dado el RUT ficticio de la afiliada María (11.111.111-1), cuando
   ingresa el código de 6 dígitos, entonces entra al buscador con el saludo «Hola, María»; y
   si escribe «000000», ve «El código no coincide».
 - **C2 · Reserva con planilla.** Dada la afiliada con fechas libres en diciembre, cuando

@@ -64,7 +64,7 @@ export function Ingreso() {
         // versión real este caso muestra el mensaje de "no encontramos".
         const nombre = datos.nombre.trim().replace(/\s+/g, ' ')
         const usuario = nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(' ').slice(0, 2).join('.')
-        const demo = { rut: formatearRut(datos.rut), nombre, correo: `${usuario}@conaf.cl`, telefono: '' }
+        const demo = { rut: formatearRut(datos.rut), nombre, correo: `${usuario}@conaf.invalid`, telefono: '' }
         setPendiente({ sesion: { demo }, correo: demo.correo, codigo: nuevoCodigo(), destino: '/', demo: true })
         setCodigo('')
         setErrorCodigo(null)

@@ -85,6 +85,23 @@ Todas las decisiones de diseño, con su fecha y fuente, están en `fuente/docs/D
 - 2026-11-02 · Insumos en este repositorio público, con cargos en vez de nombres de
   Bienestar · Álvaro Zegers eligió el repositorio; el criterio de nombres es de esta
   documentación (regla 8 de la metodología).
+- 2026-12-02 · La maqueta vuelve al diseño del 06-11-2026 (`d98e20d`), commit `2e92240` ·
+  ajuste de la UIA (Álvaro Zegers), no de Bienestar. Quedan sin efecto en la maqueta las
+  decisiones del 12-11 al 18-11: ingreso por el COIPO IAM, solo encargados en la marcha
+  blanca, ficha única en vez de comprobante y acta, transferencia confirmada al registrarla
+  en vez de «por confirmar», encargada sin Panel ni Cobros, misma casa por mes en vez del
+  Art. 7, Configuración (parámetros con vigencia, plantillas de correo, actividad), etapas y
+  retiro del Dashboard. Su rastro sigue en la historia de git: este
+  archivo en `fca06eb` (635 líneas) y `fuente/docs/DECISIONES.md` en `d0bccf2`. La maqueta
+  del 06-11 pasa a ser la especificación de `coipo_reserva_bienestar` (Álvaro Zegers,
+  02-12-2026). El rediseño siguiente (jubilados/as y otros servicios sin ingreso propio) se
+  hará sobre ella.
+- 2026-12-02 · Se reaplican los arreglos del 25-11 que no cambian el comportamiento (Álvaro
+  Zegers): RUT de prueba de Clave Única, correos `.invalid`, teléfonos `+56 9 0000 NNNN`,
+  RUT generados con verificador incorrecto, `<dialog>` nativo en la «Vista celular»,
+  `pagina.mjs` que copia los scripts en línea, prioridad del banner y reglas de oxlint del
+  Zen. No se reaplica el `color-scheme`: el diseño del 06-11 no tiene tema oscuro (el
+  estándar de interfaz se adoptó el 12-11).
 
 ## Verificación de la maqueta
 
