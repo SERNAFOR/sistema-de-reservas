@@ -77,8 +77,10 @@
     <li>Sorteo de temporada alta</li>
     <li>Reserva asistida: jubilados/as y otros servicios públicos
       <ol><li>Reservar a nombre de otra persona</li><li>Cómo le pidió la reserva: vía y respaldo</li><li>Comprobante e historial</li><li>Gestionar después: reenviar, desistir, acta firmada</li><li>Postular al sorteo por un jubilado/a</li><li>Ingresadas por mí</li></ol></li>
-    <li>Encargada regional</li>
-    <li>Oficina Central</li>
+    <li>Encargada regional
+      <ol><li>Inicio</li><li>Reservas</li><li>Inventario</li></ol></li>
+    <li>Oficina Central
+      <ol><li>Inicio nacional</li><li>Cobros</li><li>Casas y tarifas</li><li>Temporadas y sorteo</li><li>Dashboard</li><li>Configuración</li></ol></li>
     <li>Tareas de cada perfil</li>
     <li>Reglas principales</li>
     <li>Para probar la maqueta</li>
@@ -89,7 +91,7 @@
   <h2>1. Quién usa el sistema</h2>
   <p>
     El sistema sirve para reservar las 22 casas de veraneo del Servicio de Bienestar de CONAF, postular
-    al sorteo de temporada alta y administrar cobros, casas, tarifas e inventarios. Nadie elige su perfil:
+    al sorteo de temporada alta y administrar cobros, casas, tarifas, inventarios y las reglas de Bienestar. Nadie elige su perfil:
     lo determinan la cuenta institucional del COIPO IAM, con el rol que tenga en esta aplicación, y la
     nómina de personal de CONAF.
   </p>
@@ -97,8 +99,8 @@
     <tr><th style="width:20%">Perfil</th><th style="width:36%">Quién</th><th>Qué hace</th></tr>
     <tr><td>Solicitante</td><td>Personal de CONAF: afiliados/as activos/as (también a plazo fijo) y trabajadores/as no afiliados</td><td>Busca casas, reserva, paga, descarga el acta de entrega, desiste y postula al sorteo</td></tr>
     <tr><td>Encargada regional</td><td>Encargada de Bienestar de cada región</td><td>Sigue la ocupación de su región, mantiene el inventario y reserva, postula y gestiona a nombre de quien no ingresa al sistema</td></tr>
-    <tr><td>Oficina Central</td><td>Administración de Bienestar</td><td>Cobros, casas y tarifas, temporadas y sorteo, Dashboard nacional; también reserva y gestiona a nombre de otra persona</td></tr>
-    <tr><td>Mantenimiento UIA</td><td>Unidad de Información y Análisis</td><td>Administrará usuarios, nóminas y parámetros (en construcción)</td></tr>
+    <tr><td>Oficina Central</td><td>Administración de Bienestar</td><td>Cobros, casas y tarifas, temporadas y sorteo, Dashboard nacional y Configuración de las reglas; también reserva y gestiona a nombre de otra persona</td></tr>
+    <tr><td>Mantenimiento UIA</td><td>Unidad de Información y Análisis</td><td>Administrará usuarios, nóminas y parámetros técnicos (en construcción); las reglas de Bienestar las cambia Oficina Central</td></tr>
   </table>
   <div class="nota">
     <strong>Jubilados/as y funcionarios/as de otros servicios públicos no ingresan al sistema.</strong>
@@ -413,6 +415,7 @@
   </p>
   <figure><img src="capturas/47-configuracion-cambio.jpg" alt="Cambiar una regla" /><figcaption>Figura 27. Cambiar una regla: valor nuevo, desde cuándo rige y respaldo.</figcaption></figure>
   <figure><img src="capturas/46-configuracion.jpg" alt="Configuración" /><figcaption>Figura 28. Un cambio programado, que se puede anular mientras no rija.</figcaption></figure>
+  <figure><img src="capturas/48-configuracion-historial.jpg" alt="Historial de cambios" /><figcaption>Figura 29. Historial: cada cambio con el valor anterior, desde cuándo rige, el respaldo, quién lo registró y su estado.</figcaption></figure>
 </section>
 
 <section>
@@ -456,7 +459,8 @@
   <h2>10. Para probar la maqueta</h2>
   <div class="aviso">
     La maqueta es una demostración, no el sistema en operación. Lo que se haga queda solo en el navegador de
-    quien la usa; <strong>Reiniciar datos de prueba</strong>, al pie de página, vuelve todo al estado inicial.
+    quien la usa; <strong>Reiniciar datos de prueba</strong>, al pie de página, vuelve todo al estado inicial,
+    también las reglas cambiadas en Configuración.
   </div>
   <p>
     Una franja amarilla, debajo del encabezado de cada pantalla, recuerda que es una maqueta de
@@ -488,7 +492,7 @@
     personas ficticias terminan en <code>.invalid</code>. En «Reservar para otra persona», el botón «Maqueta:
     completar con datos de prueba» carga un funcionario/a ficticio de otro servicio público.
   </p>
-  <figure class="media"><img src="capturas/50-celular-asistida.jpg" alt="Vista de celular" style="width:34%" /><figcaption>Figura 29. La reserva asistida en un celular de 390 px.</figcaption></figure>
+  <figure class="media"><img src="capturas/50-celular-asistida.jpg" alt="Vista de celular" style="width:34%" /><figcaption>Figura 30. La reserva asistida en un celular de 390 px.</figcaption></figure>
 </section>
 
 </body>
