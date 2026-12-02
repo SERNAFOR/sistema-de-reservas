@@ -7,59 +7,6 @@ actualización de octubre de 2026 (en adelante, "el reglamento"). Reemplaza a la
 agosto y prevalece sobre la solicitud de julio y sobre la especificación del 08-10-2026
 cuando se contradicen.
 
-## Dos etapas: marcha blanca y abierto a trabajadores (decisión 18-11-2026)
-
-Fuente: Álvaro Zegers (UIA), 18-11-2026, 08:33, transmitiendo lo que explicó el cliente
-(Departamento de Bienestar): no quería quitar que los afiliados reserven desde el aplicativo;
-quiere partir con una **marcha blanca** en que reservan solo las encargadas regionales y el
-encargado nacional y, cuando se acostumbren, una **etapa 2** en que los trabajadores de CONAF
-reservan desde el aplicativo. Respuestas del mismo día:
-
-- **Las dos etapas en la maqueta, con un selector.** En *Configuración › Etapa* el encargado
-  nacional elige «Marcha blanca» (etapa 1) o «Abierto a trabajadores» (etapa 2), con fecha
-  desde la que rige y respaldo, como un parámetro; un cambio programado se puede anular, y
-  queda en Actividad. El Panel nacional muestra la etapa vigente. Parte en marcha blanca.
-- **Quiénes reservan por sí mismos en la etapa 2: los trabajadores de CONAF** (afiliados/as,
-  no afiliados/as y plazo fijo). Jubilados/as y funcionarios/as de otros servicios públicos
-  siguen pidiéndolo a la encargada.
-- **Ingreso.** Con su cuenta institucional del COIPO IAM. Sin rol de esta aplicación, en la
-  etapa 2 entra como «Trabajador/a» quien lo es según la nómina; en la marcha blanca no entra.
-  [PENDIENTE: con Luis Monsalve] si el IAM dará un rol `trabajador` a las cuentas
-  institucionales o si la aplicación lo decide por la nómina, como en la maqueta.
-- **Lo que hace el trabajador:** busca por región, abre la ficha de una casa con un
-  calendario que muestra solo libre u ocupado (nunca quién ocupa), reserva a su nombre con el
-  mismo formulario de los encargados pero aceptando él el reglamento y, con planilla,
-  autorizando el descuento; queda confirmada al instante con la ficha por correo (vía
-  «Aplicativo»). En *Mis reservas* ve las suyas, también las que le registró una encargada, y
-  puede desistir; no ve reservas de otras personas ni las pantallas de los encargados.
-- **Reglas:** las mismas de la marcha blanca (misma casa una vez por mes, anticipación,
-  capacidad, desistimiento, formas de pago); no hay aprobación.
-- **Temporadas altas con postulación y sorteo vuelven en la etapa 2** (segunda entrega): se
-  quitaron el 13-11-2026 porque «el sistema no será utilizado por los usuarios», premisa que
-  cambió. Se restauró lo de `e81ce1d` (temporadas con turnos y dos calendarios, postulación
-  con prioridad, sorteo con semilla, lista de espera con oferta de 48 horas, vacantes y
-  descuento en 6 cuotas desde marzo) y se adaptó a lo vigente:
-  - Solo rige en la etapa 2. En la marcha blanca verano e invierno siguen por orden de
-    llegada, el menú no muestra «Temporadas» y no hay «Registrar postulación».
-  - En la etapa 2 las noches de temporada alta no se reservan directo (ni el trabajador ni los
-    encargados), salvo los turnos que queden vacantes después del sorteo.
-  - Los trabajadores postulan desde el aplicativo («Postular al sorteo») y ven, retiran o
-    responden su postulación en Mis reservas. Los encargados registran las de quien se lo pida,
-    por ejemplo jubilados/as, con «Registrar postulación» en Reservas. Otros servicios no
-    postulan (Art. 9).
-  - Sin aprobación: el turno adjudicado queda confirmado y se envía la ficha; con
-    transferencia, también los datos para transferir.
-  - Un turno ya ocupado por una reserva registrada antes (por ejemplo, en la marcha blanca) no
-    se puede postular y, si lo estuviera al sortear, la postulación queda «sin cupo».
-  - El panel de descuentos muestra también los meses futuros en que caen las cuotas de
-    temporada (marzo a agosto 2027 en el ejemplo).
-  - Los datos de prueba ya no traen reservas futuras dentro de las temporadas; la postulación
-    de verano 2027 está abierta con postulaciones ficticias. Clave `reserva_veraneo_v23`.
-  - [PENDIENTE: con Bienestar] qué pasa con las reservas que se registraron en la marcha blanca
-    dentro de una temporada alta cuando se abre la etapa 2 (en la maqueta se respetan).
-- La sección «Primera etapa solo con encargados» (12-11-2026) sigue vigente como descripción
-  de la etapa 1.
-
 ## Alcance
 
 - Solo casas de veraneo. Se eliminan las casas solo de huéspedes (Copiapó, Concepción,
@@ -89,7 +36,7 @@ reservan desde el aplicativo. Respuestas del mismo día:
 - **Diferencia con el reglamento:** el Art. 5 dice que la reserva "queda pendiente hasta
   la confirmación final". Bienestar debe ajustar ese texto o aceptar la diferencia.
 
-## Reserva por confirmar cuando se paga por transferencia (decisión 02-11-2026) — sin vigencia desde el 13-11-2026
+## Reserva por confirmar cuando se paga por transferencia (decisión 02-11-2026)
 
 - Quien paga por **transferencia** (jubilados/as, otros servicios públicos y plazo fijo que
   la elija) queda con la reserva **«Por confirmar»**: las fechas quedan apartadas y recibe
@@ -103,195 +50,7 @@ reservan desde el aplicativo. Respuestas del mismo día:
 - En el código: `porConfirmar(r)` en `lib/reglas.js` (transferencia sin pago registrado) y
   `registrarPago` en `datos/servicio.js`, que confirma y envía el acta.
 
-## Encargada regional sin Panel ni Cobros (decisión 13-11-2026, 15:27)
-
-Fuente: Álvaro Zegers (UIA), 13-11-2026, 15:27: «del perfil de encargada regional, quita la
-pestaña "Panel", también la pestaña "Cobros"». Respuestas del mismo día:
-
-- El menú de la encargada regional queda en **Reservas** e **Inventario**, y al ingresar
-  llega a **Reservas**. Las direcciones antiguas (`/encargada` y `/encargada/cobros`) la
-  llevan a Reservas.
-- **Solo el encargado nacional registra las transferencias** (reemplaza, para la encargada,
-  lo decidido a las 12:43 y a las 15:00). El panel de descuentos y el reporte de cobranza
-  quedan solo en el perfil nacional.
-- Lo que el Panel regional mostraba (transferencias por registrar, llegadas de hoy y mañana,
-  ocupación, avisos de inventario) ya no tiene pantalla propia para ella: la ocupación y las
-  reservas siguen en Reservas, y el inventario en Inventario.
-
-## Sin efectivo: el pago es por transferencia electrónica (decisión 13-11-2026, 15:00)
-
-Fuente: Álvaro Zegers (UIA), 13-11-2026, 15:00: «el pago no es en efectivo, es una
-transferencia electrónica». Respuestas del mismo día:
-
-- **Se quita el efectivo.** Jubilados/as y funcionarios/as de otros servicios públicos pagan
-  solo por **transferencia electrónica**, antes de llegar; plazo fijo sigue eligiendo entre
-  planilla y transferencia.
-- **Confirmada, con pago pendiente.** Al registrar una reserva por transferencia queda
-  **confirmada**, se envía la ficha y también los datos para transferir; la transferencia
-  queda pendiente en *Cobros* hasta que se registra. Desaparece el estado «Por confirmar»
-  (decisión del 02-11-2026) y, con él, su barra en el tablero y su filtro en Reservas.
-- **Quién registra.** *(Ajustado a las 15:27: solo el encargado nacional.)* La encargada
-  regional, las transferencias de las casas de su región; el encargado nacional, las de todo
-  el país (pestaña «Transferencias por registrar»). Queda
-  quién la registró, la fecha y el N° de operación.
-- **Panel de descuentos.** Por mes: **descuento por planilla, transferencias recibidas,
-  transferencias pendientes y total** (Álvaro Zegers pidió agregar las pendientes al revisar
-  la primera versión, que no las tenía). El detalle del mes y el reporte de cobranza (CSV)
-  traen la planilla y las transferencias, recibidas y pendientes.
-- La clave de datos pasó a `reserva_veraneo_v21`.
-
-## Tarifas por noche en un carril horizontal (decisión 13-11-2026, 16:19)
-
-Fuente: Álvaro Zegers (UIA), 13-11-2026, 16:19: que las tarifas por noche según grado «se
-desplacen como un carril, muestren las primeras 4 casas y luego baje». Respuestas del mismo
-día: carril horizontal; la nueva tarifa se escribe dentro de la tarjeta.
-
-- *Configuración › Tarifas › Digitar en pantalla* muestra una tarjeta por casa (nombre,
-  región, capacidad, las dos tarifas vigentes y un campo «Nueva tarifa» por tramo) en un
-  carril: 4 a la vista en escritorio, 2 en tableta y 1 en el teléfono, con flechas, puntos
-  por página (desde tableta) y «Casas 1–4 de 22». Se busca por nombre y se filtra por región;
-  al filtrar, el carril vuelve al inicio.
-- La tarjeta con cambios se marca «Cambia»; los cambios se siguen guardando juntos con
-  «Revisar y guardar», como antes.
-
-## Misma casa: veces por mes, en lugar del Art. 7 (decisión 13-11-2026, 15:59)
-
-Fuente: Álvaro Zegers (UIA), 13-11-2026, 15:59: «esto debe ser en el "mes"», sobre el
-parámetro «Veces que una persona puede reservar la misma casa en el año». Respuestas del
-mismo día:
-
-- El parámetro pasa a ser **«Veces que una persona puede reservar la misma casa en el mes»**,
-  valor inicial **1** (entre 1 y 10), contado por **mes calendario de la llegada**.
-- **Reemplaza la regla del Art. 7** (una reserva por mes en cualquier casa): una persona puede
-  tener reservas en casas distintas el mismo mes; lo que se limita es repetir la misma casa en
-  el mes. [VERIFICAR: con Bienestar o Fiscalía, porque el reglamento propuesto de octubre
-  2026 dice una reserva por mes calendario (Art. 7) y esta decisión se aparta del texto.]
-- Siguen contando las reservas vigentes y realizadas (no las desistidas ni las anuladas) y,
-  al llegar al límite, no se registra: «Ya reservó esta casa una vez en diciembre 2026
-  (R-…). Se permite una vez por mes calendario en la misma casa.»
-- Los antecedentes de la persona siguen mostrando «Ya tiene una reserva en {mes}», como
-  información, sin citar el Art. 7.
-- La clave de datos pasó a `reserva_veraneo_v22` (el parámetro cambió de nombre).
-
-## Misma casa: veces por año (decisión 13-11-2026, 14:33) — pasó a ser por mes a las 15:59
-
-Fuente: Álvaro Zegers (UIA), 13-11-2026: «ingresa al menú de configuración el parámetro de
-hasta cuántas veces la misma persona puede reservar una casa». Respuestas del mismo día:
-
-- Nuevo parámetro en *Configuración › Parámetros*: **«Veces que una persona puede reservar la
-  misma casa en el año»**, con valor inicial **1** (entre 1 y 12). Se cambia como los demás:
-  desde una fecha y con respaldo.
-- Se cuenta por **año calendario** de la fecha de llegada.
-- Cuentan las reservas **vigentes y realizadas** (por confirmar, confirmadas, en curso y
-  finalizadas); no cuentan las desistidas ni las anuladas.
-- Al llegar al límite, **no se registra**: el panel de registro muestra «Ya reservó esta casa
-  una vez en 2026 (R-…)» y el motivo, como la regla de una reserva por mes (Art. 7). Otra casa
-  del mismo año, o la misma casa en otro año, sí se puede.
-- [PENDIENTE: con Bienestar] si el límite cuenta por casa o por complejo (por ejemplo, las
-  cabañas de un mismo parque) y si alcanza también a quienes solo viajan como acompañantes.
-- La clave de datos pasó a `reserva_veraneo_v20` (además, la jubilada de ejemplo Nora
-  Castillo quedó en la nómina de demostración con RUT ficticio propio).
-
-## Sin aprobación y pago en efectivo (decisión 13-11-2026) — el efectivo se quitó a las 15:00 (ver arriba)
-
-Fuente: Álvaro Zegers (UIA), 13-11-2026, 12:43: «no debe existir una aprobación en el
-sistema, ya que, si se registra la reserva, ésta queda automáticamente aprobada. Sobre la
-cobranza de las personas que paguen con efectivo, éste se registrará igualmente y es el
-encargado regional y el encargado nacional quien deberá comprobar que se haya realizado el
-pago, el cual se registrará en el reporte de cobranza; en el panel de descuento deberá
-aparecer el monto del mes de acuerdo al descuento desde el sueldo y el descuento por pago en
-efectivo». Respuestas del mismo día a las preguntas de diseño:
-
-- **Sin aprobación.** Toda reserva registrada (por la encargada regional o por el encargado
-  nacional) queda confirmada al registrarla. Ya no existen los estados «Por aprobar» ni
-  «No aprobada», ni la tabla de quién aprueba en cada región, ni la plantilla de correo de
-  no aprobación. Reemplaza la aprobación de la decisión del 12-11-2026.
-- **Quién puede pagar en efectivo.** Solo quienes no tienen planilla: **jubilados/as y
-  funcionarios/as de otros servicios públicos**, que eligen transferencia o efectivo. Los
-  trabajadores activos de CONAF siguen con descuento por planilla.
-- **Efectivo: confirmada con pago pendiente.** Al registrar una reserva en efectivo se envía
-  la ficha de inmediato; el pago queda pendiente en *Cobros* hasta que se registra. (Con
-  transferencia no cambia: queda por confirmar y la ficha sale con el pago.)
-- **Quién registra el efectivo recibido.** La encargada regional, el de las casas de su región
-  (nueva sección *Cobros* en su menú, pestaña «Efectivo por recibir»); el encargado nacional,
-  el de todas las regiones. Queda **quién lo recibió, la fecha y el N° de recibo**.
-- **Panel de descuentos.** *Cobros* abre en una tabla por mes con **descuento por planilla,
-  efectivo recibido, efectivo pendiente y total**; al elegir un mes se ve el detalle por
-  persona (planilla y efectivo) y se descarga el **reporte de cobranza** (CSV con ambas
-  formas de pago, quién recibió y el recibo). La encargada ve su región y no tiene las
-  acciones de nómina (CSV para Remuneraciones, marcar informada), que siguen siendo del
-  encargado nacional. El efectivo recibido cuenta en el mes en que se registró; el
-  pendiente, en el mes de llegada.
-- [PENDIENTE: con Bienestar] formato del recibo de efectivo, dónde se deposita lo recibido y
-  si la encargada rinde a la Oficina Central.
-- La clave de datos pasó a `reserva_veraneo_v19`.
-
-## Registro, aprobación y ficha de la reserva (decisión 12-11-2026, tarde) — aprobación quitada el 13-11-2026
-
-Pedido por Álvaro Zegers el 12-11-2026 («crear un módulo de registro de reservas
-solicitadas…»), con sus respuestas a las preguntas de diseño.
-
-- **Dónde registra cada encargado.** El encargado nacional registra en todas las casas; la
-  encargada regional, **solo en las casas de su región** (antes podía en cualquiera).
-- ~~**Aprobación.**~~ *Sin vigencia desde el 13-11-2026 (ver arriba).* Lo que registra el **encargado nacional** quedaba **«Por aprobar»** y lo
-  aprueba la **encargada regional de la región de la casa**. Lo que registra la propia
-  encargada en su región queda aprobado al registrarlo. Si la región no tiene encargada con
-  rol en el COIPO IAM, la aprueba el encargado nacional ([PENDIENTE] confirmar con Bienestar;
-  en la maqueta solo Valparaíso tiene encargada).
-- **Fechas apartadas.** *(Sin vigencia desde el 13-11-2026.)* Mientras está por aprobar, las fechas quedan apartadas. Si no se
-  aprueba (con motivo obligatorio), se liberan y se avisa a la persona.
-- **Correo con la ficha.** Al aprobar (desde el 13-11-2026, al registrar), se envía a la persona la **ficha de la reserva** en
-  PDF, que **reemplaza al comprobante y al acta de entrega**: reserva y aprobación,
-  solicitante, acompañantes (nombre, relación y edad), **todas las direcciones de la casa**,
-  pago, inventario y el acta para el ingreso y la salida (Anexo B). Con **transferencia**, al
-  aprobar se envían los datos para transferir y la ficha sale **cuando se registra el pago**.
-  Si la casa no tiene inventario, la ficha lo dice. Cada versión nueva del inventario
-  reenvía la ficha a las reservas confirmadas que aún no comienzan.
-- **Otras direcciones.** Cada casa puede tener direcciones además de la principal
-  (estacionamiento en otro edificio, retiro de llaves, acceso vehicular, bodega). Las edita
-  el encargado nacional en *Casas y tarifas*; rigen para las fichas que se emitan desde
-  entonces. Las de ejemplo (Departamento Viña del Mar, Bahía Inglesa 1 y Cabaña 02 de
-  Puyehue) son **ficticias**. [PENDIENTE: direcciones reales, con Bienestar.]
-- **Autocompletar por RUT.** Ya existía: al escribir el RUT se buscan en la nómina nombre,
-  calidad, región, correo y teléfono.
-- **Consulta de disponibilidad nacional** (pestaña *Disponibilidad*, ambos perfiles):
-  fechas, personas y región opcional; muestra primero las casas libres, el motivo de las que
-  no lo están (ocupada o bloqueada, temporada alta, capacidad) y el calendario de cada una.
-  La encargada consulta todo el país, pero solo registra en su región. No aplica las reglas
-  de la persona (anticipación, una por mes), que se revisan al registrar.
-- Postulaciones al sorteo: sin cambio (cualquier encargado registra en cualquier casa).
-  [PENDIENTE: confirmar si también se restringen por región.]
-- La clave de datos pasó a `reserva_veraneo_v14`.
-
-## Ingreso con el COIPO IAM (decisión 12-11-2026)
-
-Reemplaza al ingreso con RUT y código de la sección siguiente. Pedido por Álvaro Zegers el
-12-11-2026: «El login debe ser simulado con el IAM». Sigue el flujo de la fábrica
-(`prompts/15-registrar-en-el-iam.md` e `IdentidadLocal` de la semilla).
-
-- «Ingresar con COIPO IAM» → pantalla del IAM, rotulada como simulada, con usuario
-  institucional y contraseña → vuelta a `/auth/callback` con un código de un solo uso.
-- El perfil sale **solo** del rol que el IAM asigna para esta aplicación
-  (`encargado_regional` → encargada, `encargado_nacional` → encargado nacional) y la región
-  de la encargada, del atributo `region_id`. La nómina ya no decide quién entra.
-- Cuenta sin rol en la aplicación: «Su cuenta no tiene acceso a esta aplicación», sin
-  sesión. Cancelar en el IAM o un `state` que no corresponde también terminan sin sesión.
-- Se eliminaron el RUT, el nombre y el código por correo del ingreso, y el recuadro
-  «Probar como» (las cuentas de prueba están en la pantalla del IAM).
-- La sesión guardada pasó a `reserva_veraneo_sesion_v4`.
-- [PENDIENTE] Nombres definitivos de los roles y del atributo de región: se fijan al
-  preparar el alta en el IAM (`registro-iam/preparar_alta.py`), con Luis Monsalve.
-- En el producto el canje lo hace el backend (patrón BFF) y el token no llega al navegador;
-  en la maqueta todo ocurre en el navegador (`datos/iam.js`).
-
-## Tema oscuro y estándar de interfaz (12-11-2026)
-
-La maqueta adopta las reglas de `identidad/ESTANDAR_UI.md` que bloquean: tema oscuro
-(sistema, claro u oscuro, con la clave `coipo_tema` de la semilla), foco como token,
-movimiento reducido completo, título del banner en la zona medida y banner corto en
-teléfono. Detalle y brechas que quedan: `CUMPLIMIENTO-FABRICA.md`.
-
-## Ingreso (ajuste 1, 20-10-2026) — reemplazado el 12-11-2026
+## Ingreso (ajuste 1, 20-10-2026)
 
 1. Pregunta inicial: "¿Es usted funcionario/a de CONAF?"
    - **Sí** (incluye afiliados jubilados): RUT y nombre. El sistema busca el RUT en las
@@ -360,9 +119,7 @@ El sorteo se describe en la sección siguiente.
 **Inicio nacional**
 - *Requiere atención*: pagos anticipados sin registrar con llegada en 7 días, extintores
   vencidos o por vencer en 30 días, casas sin inventario y devoluciones pendientes.
-- ~~*Regiones · próximos 30 días*~~: se quitó del panel del encargado nacional el
-  18-11-2026, a pedido de Bienestar (VERIFICADO, Álvaro Zegers). Ver «Panel nacional y
-  Dashboard (18-11-2026)».
+- *Regiones · próximos 30 días*: casas, ocupación y reservas nuevas de los últimos 7 días.
 
 **Cobros** (Art. 10, 11 y 21; Anexo A)
 - *Nómina de descuentos* por mes: cada estadía finalizada con planilla se descuenta en sus
@@ -396,8 +153,7 @@ El sorteo se describe en la sección siguiente.
   afectadas; al confirmar, se anulan, se avisa a cada persona con el motivo y se marca la
   devolución si había pagado.
 
-**~~Dashboard para la toma de decisiones~~** (quitado el 18-11-2026; ver «Panel nacional y
-Dashboard (18-11-2026)»; lo que sigue describe lo que existió hasta `cfc24ff`)
+**Dashboard para la toma de decisiones**
 - Filtros: período (año a la fecha, últimos 90 días, este mes, próximos 90 días) y región.
 - Indicadores: usuarios distintos, reservas, noches ocupadas, ocupación, ingresos e
   ingreso por noche, anticipación promedio, desistimientos con sus cargos y reservas
@@ -411,7 +167,7 @@ Dashboard (18-11-2026)»; lo que sigue describe lo que existió hasta `cfc24ff`)
 - Reglas de cálculo documentadas en `frontend/src/lib/indicadores.js`, para replicarlas en
   el backend.
 
-## Reserva asistida (20-10-2026) — ajustada el 12-11-2026 (ver arriba)
+## Reserva asistida (20-10-2026)
 
 Hay personas que no manejan el computador y piden la reserva a la encargada regional o a
 Oficina Central. Ambas tienen en su inicio el aviso **«¿Alguien le pidió una reserva?»**
@@ -430,8 +186,6 @@ con el botón *Reservar para otra persona*.
    de aceptación para la persona, la encargada y Oficina Central.
 
 ## Sorteo de temporada alta (paso 4, 20-10-2026)
-
-> **Ya no rige** (decisión 12-11-2026, 17:29: sin temporadas altas ni sorteo). Se conserva como historia.
 
 Aplica el Art. 6.
 
@@ -483,8 +237,6 @@ Oficina Central puede adelantar el sorteo y simular el vencimiento de una oferta
 
 ## Práctica vigente del llamado a postular (decisión 06-11-2026)
 
-> **Ya no rige** (decisión 12-11-2026, 17:29: sin temporadas altas ni sorteo). Se conserva como historia.
-
 Fuente: Memorándum N° 6188/2026 de la Jefatura del Departamento de Bienestar del Personal
 (06-11-2026, «Llamado a postular uso de casas en vacaciones de verano 2027») y el
 formulario Google de postulación. Bienestar indica que verano e invierno se operan igual.
@@ -532,201 +284,21 @@ Observaciones al formulario Google actual (para Bienestar):
 - La opción S01 del calendario general tiene un destino distinto al de los demás turnos
   (VERIFICADO en la configuración; su efecto no se comprobó).
 
-## Primera etapa solo con encargados (decisión 12-11-2026)
+## Perfiles (4)
 
-Bienestar definió que la implementación parte solo con los encargados. Fuente: lo que
-Bienestar le planteó a la UIA, transmitido por Álvaro Zegers el 12-11-2026.
-
-- **Los afiliados/as no ingresan al sistema.** El ingreso queda solo para la encargada
-  regional y el encargado nacional; cualquier otro RUT recibe el aviso de pedir la reserva o
-  la postulación a la encargada de su región.
-- **«Oficina Central» pasa a llamarse encargado nacional** (perfil `central` en el código).
-- **El perfil Mantenimiento UIA se elimina**: sus funciones (usuarios, nóminas, parámetros,
-  estado del sistema) pasan al encargado nacional, en la pestaña «Administración», que en la
-  maqueta muestra solo lo que tendrá.
-- **Reservas:** la encargada regional y el encargado nacional las registran a nombre de la
-  persona (de la nómina o de otro servicio público), con «Registrar reserva».
-- **Postulaciones al sorteo:** también las registra el encargado («Registrar postulación»),
-  que puede retirarlas.
-- **La declaración del encargado reemplaza la aceptación de la persona.** Al registrar,
-  el encargado declara que la persona le pidió la reserva o la postulación y que conoce y
-  acepta el reglamento; con planilla, además, que la persona autorizó el descuento. La reserva
-  queda con `registrada_por` y `declaracion_encargado`; ya no hay «aceptación pendiente».
-- **Desistimientos y respuestas a la lista de espera:** los registra el encargado
-  (`desistimiento_registrado_por`); en Temporadas, el encargado nacional marca si la persona
-  acepta o no el cupo ofrecido.
-- Se eliminaron las pantallas del solicitante (buscar casas, ficha, mis reservas) y la clave
-  de sesión pasó a `reserva_veraneo_sesion_v3`, para que no se recupere una sesión de
-  afiliado guardada.
-- Lo que el reglamento pide al «solicitante» (Art. 5, 27, Anexo A) lo cumple ahora el
-  encargado en su nombre. [PENDIENTE: confirmar con Bienestar si eso basta o si se necesita
-  una firma o un correo de la persona.]
-
-## Rediseño: Panel, Reservas con tablero y vía de la solicitud (decisión 12-11-2026, tarde)
-
-Fuente: Álvaro Zegers (UIA), 12-11-2026 15:35: el foco es gestionar las reservas que las
-personas piden a la encargada regional o al encargado nacional por cualquier vía.
-
-- **Reservas y Disponibilidad se fusionan** en una sola pantalla, «Reservas»: arriba un
-  tablero de ocupación (una fila por casa, una columna por noche, 28 noches en escritorio y
-  14 en teléfono) y abajo el listado con filtros. Una reserva se gestiona tocando su barra
-  (detalle con vía, historial y ficha; la opción de aprobar se quitó el 13-11-2026). Para
-  registrar se toca la primera noche libre y luego la última. La encargada puede mirar
-  cualquier región, pero solo registra en la suya. El filtro «Personas» cierra las casas
-  que no alcanzan. Con teclado, el tablero es una sola parada de tabulación; las flechas
-  recorren las noches y Enter elige o abre. `/gestion/disponibilidad` lleva a Reservas.
-- **Inicio pasa a ser un Panel de control**: solo lo que pide acción hoy (por aprobar —desde el 13-11-2026, pagos en efectivo por recibir—, por
-  confirmar o pagos por registrar, llegadas y salidas, inventario o extintores), cada cifra
-  con enlace a donde se resuelve. Se quitó el aviso «¿Alguien le pidió una reserva…?»: el
-  botón «Nueva solicitud» (y «Registrar postulación» con la postulación abierta) está en
-  la cabecera del Panel y de Reservas. La franja de ocupación pasó al tablero.
-- **Vía de la solicitud, obligatoria**: teléfono, correo electrónico, presencial, WhatsApp u
-  otra. Queda en la reserva (`via`), el detalle, el listado, el comprobante y la ficha. Las
-  reservas de la demostración tienen una vía ficticia repartida. Clave de almacenamiento
-  `reserva_veraneo_v15`.
-- **Menú del encargado nacional agrupado**: Panel · Reservas · Cobros · Temporadas ·
-  Dashboard · Configuración (el Dashboard se quitó el 18-11-2026). Configuración reúne Casas, Tarifas, Bloqueos de fechas y
-  Administración (las rutas antiguas `/central/casas` y `/central/administracion` llevan ahí).
-- **Inventario** queda como estaba (Álvaro Zegers: «el inventario está correcto»).
-- [PENDIENTE: Bienestar] Si la postulación al sorteo también debe registrar la vía (hoy no).
-- [PENDIENTE: Bienestar] Si «WhatsApp» es un canal aceptado institucionalmente para pedir
-  reservas, o se reemplaza por «Mensajería».
-
-## Registro en panel lateral, solicitudes no atendidas y antecedentes (decisión 12-11-2026, tarde)
-
-Fuente: Álvaro Zegers (UIA), 12-11-2026, eligiendo entre mejoras propuestas.
-
-- **Registro en un panel lateral de Reservas**: el formulario de tres pasos se reemplaza por
-  un panel a la derecha (pantalla completa en el teléfono) con todo en una columna: casa y
-  fechas (vienen del tramo del tablero y se pueden cambiar), persona por RUT con sus
-  antecedentes, quiénes van, contacto, pago, vía y declaración. Al registrar, el panel se
-  cierra y Reservas dice el resultado. Si las reglas de la persona no lo permiten, el panel
-  lo dice (desde el 12-11-2026, 16:45, sin ofrecer registrar el pedido). `/gestion/reservar` y «Nueva
-  solicitud» del Panel abren este panel.
-- ~~Solicitudes no atendidas~~ **(quitado el 12-11-2026, 16:45)**: Álvaro Zegers: «quita todo lo
-  que tenga que ver con las solicitudes no atendidas; la lógica es que solo se ingresen las
-  que sí tengan disponibilidad». No hay registro de pedidos no atendidos, ni lista, ni conteo
-  en el Dashboard, ni en los antecedentes ni en la actividad. Si las reglas de la persona no
-  permiten registrar, el panel lo dice y pide elegir otras fechas u otra casa. Clave
-  `reserva_veraneo_v17`.
-- **Antecedentes de la persona**: al encontrarla por RUT (en el registro y en la postulación)
-  se muestran avisos primero (ya tiene reserva ese mes, transferencia sin registrar, cargo
-  por desistimiento, no podrá postular al próximo sorteo) y luego sus reservas de los últimos
-  12 meses y próximas y sus postulaciones.
-- Deuda técnica declarada: `Reservar.jsx` conserva el modo de tres pasos sin uso; se limpia
-  en la próxima iteración.
-
-## Sin temporadas altas ni sorteo (decisión 12-11-2026, 17:29)
-
-Fuente: Álvaro Zegers (UIA), 12-11-2026: «ahora que el sistema de gestión de reservas no será
-utilizado por los usuarios, todo lo referente a las temporadas debe ser quitado, ya que la
-lógica solamente es registrar las solicitudes cuando haya disponibilidad». Respuestas del
-mismo día: las fechas de verano e invierno se registran como cualquier otra, por orden de
-llegada; siguen todas las reglas del reglamento para la persona (capacidad, una reserva por
-mes, anticipación de 90 días y 15 para otros servicios, perro de asistencia, forma de pago);
-las reservas de prueba que venían del sorteo se quitan.
-
-- Se quitaron la pestaña Temporadas, «Registrar postulación», el sorteo (con lista de espera,
-  ofertas y turnos vacantes), las noches cerradas por temporada alta en el tablero y su
-  leyenda, las cuotas de temporada alta (y sus dos parámetros en Configuración), las
-  postulaciones en los antecedentes, el aviso «no podrá postular al próximo sorteo» y la
-  actividad de temporadas y sorteos. Se borraron `lib/sorteo.js`, `Sorteo.jsx`,
-  `Temporadas.jsx`, `PostulacionAsistida.jsx`, `Postulacion.jsx` y `Calendario.jsx` (el
-  calendario solo lo usaba el formulario de tres pasos, que ya no se usaba: `Reservar.jsx`
-  quedó solo como el contenido del panel lateral). Clave `reserva_veraneo_v18`.
-- Las secciones de este documento sobre temporada alta y sorteo quedan como historia: **ya
-  no rigen**.
-- Siguen las reglas de la persona: Art. 7 (una reserva por mes), Art. 9 (otros servicios, 15
-  días), anticipación máxima de 90 días, Art. 14 (capacidad), Art. 15 (perro de asistencia),
-  Art. 21 (forma de pago) y el desistimiento del Memo 6188/2026.
-- [PENDIENTE: Bienestar] Si el Art. 6 del reglamento propuesto (sorteo de temporada alta) se
-  elimina o se modifica, para que la norma y el sistema digan lo mismo.
-
-## Configuración del encargado nacional (decisión 12-11-2026, tarde)
-
-Fuente: Álvaro Zegers (UIA), 12-11-2026: «construye el perfil configuración».
-
-Configuración tiene siete pestañas: Casas, Tarifas, Bloqueos de fechas, Usuarios y
-encargadas, Parámetros, Plantillas de correo y Actividad. La pestaña va en la dirección
-(`?pestana=`). Reemplaza a «Administración (en construcción)»; `/central/administracion`
-lleva a Usuarios y encargadas.
-
-- **Usuarios y encargadas**: quién entra, con qué rol del IAM, perfil y región, y quién
-  aprueba en cada región (la encargada, o el encargado nacional si la región no tiene
-  encargada). **Se ven aquí y se editan en el COIPO IAM**: la aplicación no guarda permisos
-  propios.
-- **Parámetros del reglamento**: anticipación (general y otros servicios), aviso de
-  desistimiento, aviso de retiro anticipado, días de aseo, cuotas por planilla, plazo de
-  observaciones del inventario, horas de ingreso y salida, y noches y cuotas por defecto de
-  las temporadas nuevas. Cada cambio pide **desde cuándo rige** (hoy o una fecha futura) y
-  su respaldo (resolución, memo o acuerdo); queda en un historial con el valor anterior; un
-  cambio programado se puede anular antes de que rija. Las reservas ya registradas no
-  cambian. INFERIDO: desde la fecha de vigencia, el valor nuevo se aplica a todo registro,
-  aunque la estadía sea posterior; si Bienestar quiere que rija según la fecha de la
-  estadía, hay que decirlo [PENDIENTE: Bienestar].
-- **Plantillas de correo**: ficha de la reserva, datos para transferir, no aprobada (quitada el 13-11-2026),
-  desistimiento y anulación por Bienestar. Asunto y cuerpo con variables entre llaves
-  (`{nombre}`, `{codigo}`, `{casa}`, `{fechas}`, `{monto}`, `{glosa}`, `{motivo}`,
-  `{registrada_por}`, `{hora_ingreso}`, `{plazo_observaciones}`); una variable mal escrita no se puede guardar; vista
-  previa con una reserva de ejemplo; se puede restaurar el texto original. El historial de
-  cada reserva muestra el correo tal como habría salido. En la maqueta no se envía nada.
-- **Actividad**: quién hizo qué y cuándo (reservas registradas, desistimientos —las aprobaciones se quitaron el 13-11-2026—,
-  pagos y devoluciones, bloqueos, tarifas, casas retiradas o reincorporadas, direcciones,
-  inventarios, temporadas y sorteos, nómina, parámetros y plantillas), con
-  búsqueda, filtros por área y persona, y descarga CSV. No es una bitácora aparte: se arma con
-  el «quién y cuándo» que cada acción ya deja, así no puede desviarse de los datos. Las
-  tarifas diferenciadas (Art. 19) aún no dejan quién las cambió, y no aparecen.
-- [PENDIENTE: Bienestar] Quién aprueba en las regiones sin encargada (hoy el nacional) y
-  cuántos días se conserva el registro de actividad.
-
-## Nombre del sistema y banner (decisión 12-11-2026, 17:07) — revertida el 18-11-2026
-
-> **Revertida el 18-11-2026** (Álvaro Zegers, VERIFICADO: «El ingreso a la maqueta debe ser
-> de la forma inicial que definimos»; eligió «IAM, antes del cambio de nombre» y «toda la
-> aplicación»). Vuelven el nombre **Casas de Veraneo · Servicio de Bienestar · CONAF** y el
-> banner **CONAF · UIA** (`banner-conaf-uia.jpg`, recuperado de `fa487a1`) en el banner, la
-> cabecera, el ingreso, el IAM simulado, el título de la pestaña («Reservas Casas de
-> Veraneo») y la firma de los correos. El ingreso sigue siendo con el COIPO IAM simulado. Lo
-> que sigue describe la decisión que rigió entre `b0bcec0` y `b18ea84`.
-
-Fuente: Álvaro Zegers (UIA), 12-11-2026: «El título del sistema debe ser: Sistema de Gestión
-de Reservas […] Usa el mismo formato de la maqueta de Gestión de flota», y «al lado de UIA
-debe decir Gerencia de Desarrollo de las Personas, Departamento de Bienestar».
-
-- Nombre: **Sistema de Gestión de Reservas**, con «Departamento de Bienestar» debajo (antes
-  «Casas de Veraneo · Servicio de Bienestar · CONAF»). Cambia en el banner, la cabecera del
-  teléfono, el ingreso, el IAM simulado, el título de la pestaña del navegador y la firma de
-  las plantillas de correo. «Casas de Veraneo o Descanso» se mantiene donde es el nombre del
-  reglamento.
-- Banner: el de la **Gerencia de Desarrollo de las Personas** de la fábrica
-  (`coipo_master_produccion/identidad/5_banner_DESARROLLO_PERSONAS.jpg` y su versión corta,
-  copiados sin modificar a `src/assets/`), como Gestión de Flota usa el de su gerencia. La
-  imagen trae «Gerencia de desarrollo de las personas» junto a UIA; «Departamento de
-  Bienestar» va bajo el título, en la zona del título (UI-1), porque el banner oficial no lo
-  trae y editar el activo de identidad no corresponde (elegido por Álvaro Zegers).
-
-## Perfiles (2 desde el 12-11-2026)
-
-Los asigna el rol del COIPO IAM (sección «Ingreso con el COIPO IAM»).
-
-1. **Encargada regional**: las casas de su región; registra reservas, postulaciones y
-   desistimientos.
-2. **Encargado nacional** (antes Administración Oficina Central): vista nacional, cobros,
-   tarifas, temporadas, sorteo y Administración (antes Mantenimiento UIA).
-
-Hasta el 12-11-2026 había además el perfil **Solicitante** (afiliados, jubilados, no
-afiliados y otros servicios públicos) y **Mantenimiento UIA**.
+1. **Solicitante**: afiliado activo, afiliado jubilado, trabajador CONAF no afiliado o
+   funcionario de otro servicio público.
+2. **Encargada regional**: las casas de su región.
+3. **Administración Oficina Central**: vista nacional, cobros, tarifas, temporadas, sorteo.
+4. **Mantenimiento UIA**: usuarios, nóminas, parámetros técnicos y auditoría.
 
 ## Reglas aplicadas al solicitante
-
-Desde el 12-11-2026 las aplica el sistema cuando el encargado registra a nombre de la
-persona.
 
 | Regla | Aplicación | Fuente |
 |---|---|---|
 | Confirmación | Automática si hay disponibilidad y se cumplen las reglas (difiere del texto del Art. 5) | Decisión 20-10-2026 |
 | Temporada alta (enero-febrero e invierno) | Solo por sorteo, a turnos de sábado a sábado; los turnos vacantes después del sorteo se reservan directo | Art. 6, decisión 20-10-2026 |
-| Reservas por mes | ~~Una por mes calendario~~; desde el 13-11-2026, la misma casa hasta 1 vez por mes (parámetro) | Art. 7; decisión 13-11-2026 |
+| Reservas por mes | Una por mes calendario | Art. 7 |
 | Otros servicios públicos | Reservan con hasta 15 días de anticipación (cupos no tomados por personal de CONAF); tarifa diferenciada y pago anticipado | Art. 9, decisión 20-10-2026 |
 | Desistimiento | Sin costo con 7 o más días corridos; si no, o si no se presenta, una noche; fuerza mayor acreditada sin costo | Art. 10 |
 | Retiro anticipado | Aviso con 2 días; sin aviso se cobra el período completo (en condiciones de uso) | Art. 10 e) |
@@ -740,7 +312,7 @@ persona.
 | Formas de pago | Funcionarios/as de CONAF: descuento por planilla (con autorización y hasta 3 cuotas). Plazo fijo: planilla o transferencia. Jubilados y otros servicios públicos: solo transferencia antes de llegar. No hay pago en dependencias de Bienestar. Si una transferencia no se registra, solo se alerta a Bienestar | Art. 21, decisión 20-10-2026 |
 | Datos de la transferencia | Corporación Nacional Forestal, RUT 61.313.000-4, Banco de Chile, cuenta corriente N° 500-04. Glosa: "Pago casa {nombre de la casa} {código}", por ejemplo "Pago casa Viña del Mar R-2026-0201". Se muestran en un cuadro al elegir la transferencia (hay que cerrarlo para continuar) y en el comprobante | Decisión 20-10-2026 |
 | Datos de la solicitud | Usuario responsable: nombre, RUT, rol, región, calidad. Acompañantes: solo nombre y edad (y relación) | Anexo A |
-| Aceptación del reglamento | Obligatoria al confirmar; desde el 12-11-2026, la declara el encargado que registra | Art. 27, Anexo A; decisión 12-11-2026 |
+| Aceptación del reglamento | Obligatoria al confirmar | Art. 27, Anexo A |
 | Anticipación máxima | 90 días, como parámetro editable (el reglamento de octubre no la fija) | Decisión 20-10-2026 |
 | Aseo | Un día libre entre reservas | Decisión de Bienestar |
 | Motivo de la estadía | No se pide (médico, laboral o personal); el reglamento no lo usa para asignar | Decisión 20-10-2026 |
@@ -775,7 +347,7 @@ Todos los números están en `frontend/src/lib/reglas.js` (`PARAMETROS` y `ADICI
 - Resolución anual de tarifas 2026 por casa y categoría, con capacidad máxima (Art. 14 y 19).
 - Planilla oficial de inmuebles y fotos reales.
 - Fechas oficiales de temporada alta y ventana de postulación al sorteo (la maqueta ya
-  permite que el encargado nacional las configure).
+  permite que Oficina Central las configure).
 - Rango de tarifas aceptado en la carga masiva ($5.000 a $500.000) y umbral de aviso de
   variación (30%).
 - Si la práctica del Memorándum 6188/2026 (turnos de 6 noches, tarifa por grado,
@@ -794,58 +366,8 @@ Todos los números están en `frontend/src/lib/reglas.js` (`PARAMETROS` y `ADICI
 - Qué hacer con una reserva por confirmar que no paga antes de llegar, y si debe haber un
   plazo para transferir después del cual se liberan las fechas (hoy quedan apartadas
   hasta la llegada).
-- Si la declaración del encargado basta como aceptación del reglamento (Art. 27) y como
-  autorización del descuento por planilla, o se necesita la firma o el correo de la persona.
-- Cuándo entran los afiliados/as al sistema (segunda etapa).
+- Qué pasa si la persona no acepta el reglamento de una reserva asistida antes de llegar (hoy solo queda pendiente).
 - Si se acepta que el usuario/a responsable no viaje (la maqueta lo permite con persona a cargo).
 - Casilla oficial de correo de cada encargada regional (hoy solo Valparaíso tiene una
   persona en la nómina de prueba; el resto usa una casilla genérica ficticia).
 - Clasificación de El Belloto y P.N. Puyehue; fila duplicada de Bahía Inglesa.
-
-## Panel nacional y Dashboard (18-11-2026)
-
-Fuente: Álvaro Zegers (UIA), 18-11-2026, a pedido de Bienestar (VERIFICADO).
-
-- **Se quitó la tabla «Regiones · próximos 30 días»** del Panel del encargado nacional
-  (casas, ocupación y reservas nuevas por región). El Panel conserva los indicadores, «Requiere
-  atención» y los movimientos.
-- **Se quitó el Dashboard completo**: la pestaña del menú, la página `/central/dashboard`
-  (indicadores, hallazgos del período, gráficos, tabla por casa y descarga CSV) y
-  `frontend/src/lib/indicadores.js`, que solo servía a esa página. Menú del encargado
-  nacional: Panel · Reservas · (Temporadas, en la etapa 2) · Cobros · Configuración.
-- Consecuencia: el sistema ya no muestra ocupación ni ingresos por casa o por región; queda
-  solo la ocupación nacional de los próximos 30 días en el Panel. Los datos siguen en las
-  reservas y en la nómina de Cobros.
-- [PENDIENTE: Bienestar] Si los indicadores de gestión se obtendrán de otro modo (por
-  ejemplo, un tablero institucional o una exportación desde la API en la fase 2), o si no se
-  necesitan.
-
-## Correcciones de la prueba publicada (18-11-2026)
-
-Fuente: recorrido completo de la maqueta publicada (Claude, 18-11-2026, 17:00) y pedido de
-Álvaro Zegers de corregir «LAS SEIS» (VERIFICADO).
-
-1. **Cargos por desistimiento pagados por transferencia**: ahora aparecen en Cobros ›
-   Transferencias por registrar («Cargo por desistir fuera de plazo», con el plazo contado
-   desde el aviso) y se registran igual que una estadía. Al registrarlos pasan a
-   «recibidas» en el mes del registro. Antes quedaban pendientes en el panel sin dónde
-   registrarlos.
-2. **Horas en hora de Chile**: los registros (pagos, actividad, sorteo, etapas, plantillas,
-   ofertas) guardan la fecha y hora local del navegador (`ahora()` de `lib/fechas.js`).
-   Antes se guardaban en UTC: 3 horas adelantadas y, después de las 21:00, con el día
-   siguiente. En el producto la hora la pone el servidor ([PENDIENTE: Luis Monsalve] zona
-   horaria de la API, `America/Santiago`).
-3. **Registro de la encargada con transferencia**: ya no se abre la ventana «Datos para la
-   transferencia» al elegir la opción; el formulario muestra «Glosa que debe usar la
-   persona» y «Ver datos de la cuenta». Si la abre, la ventana habla de la persona. El
-   diálogo «Registrar transferencia» se guarda también con Enter.
-4. **Confirmación de la postulación**: «Postulación recibida» queda a la vista y con el
-   foco al postular (antes quedaba bajo el pliegue).
-5. **Textos después del sorteo**: Temporadas dice «Resultado del sorteo» (no «Sorteo en
-   curso») y la columna de cierre, «Cerró el …, al realizar el sorteo»; el inicio de la
-   trabajadora dice el resultado («Resultado del sorteo de …: adjudicada») con «Ver el
-   resultado».
-6. **Numeración de las reservas**: sin cambio. VERIFICADO en `datos/semillas.js`: las
-   reservas de prueba van de R-2026-0301 a R-2026-1002 en todo el país (en Valparaíso se
-   ven solo hasta la 0554), así que R-2026-1003 es el número que corresponde.
-

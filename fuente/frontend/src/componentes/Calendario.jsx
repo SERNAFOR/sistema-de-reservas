@@ -8,17 +8,15 @@ const DIAS = ['L', 'M', 'M', 'J', 'V', 'S', 'D']
 /**
  * Calendario de disponibilidad que sirve, a la vez, para elegir las fechas.
  * Primer clic: llegada. Segundo clic: salida. Muestra dos meses en
- * pantallas anchas y uno en el celular. Lo usa el trabajador en la etapa 2
- * (decisión 18-11-2026): no muestra quién ocupa cada noche. `enSorteo(d)`
- * marca las noches de temporada alta que se asignan por sorteo.
+ * pantallas anchas y uno en el celular.
  */
-export function Calendario({ noDisponibles, entrada, salida, onCambio, calidad, enSorteo = () => false }) {
+export function Calendario({ noDisponibles, entrada, salida, onCambio, calidad, liberadas }) {
   const hoy = hoyISO()
   const primerMes = primerDiaMes(sumarDias(hoy, 1))
   const ultimoMes = primerDiaMes(limiteReserva(hoy, calidad))
   const [mes, setMes] = useState(() => (entrada ? primerDiaMes(entrada) : primerMes))
 
-  const estado = (d) => (enSorteo(d) && estadoNoche(d, noDisponibles, hoy, calidad) === 'disponible' ? 'temporada_alta' : estadoNoche(d, noDisponibles, hoy, calidad))
+  const estado = (d) => estadoNoche(d, noDisponibles, hoy, calidad, liberadas)
 
   // Con la llegada elegida, la salida puede ir hasta la primera noche no disponible.
   let salidaMaxima = null
@@ -34,7 +32,6 @@ export function Calendario({ noDisponibles, entrada, salida, onCambio, calidad, 
   }
 
   const meses = [mes, sumarMeses(mes, 1)]
-  const mesesConSorteo = meses.some((m) => Array.from({ length: diasDelMes(m) }, (_, i) => sumarDias(m, i)).some(enSorteo))
 
   return (
     <div>
@@ -46,7 +43,7 @@ export function Calendario({ noDisponibles, entrada, salida, onCambio, calidad, 
           className="grid size-10 place-items-center rounded-full text-tinta-700 hover:bg-stone-100 disabled:opacity-30"
           aria-label="Mes anterior"
         >
-          <ChevronLeft className="size-5" aria-hidden />
+          <ChevronLeft className="size-5" />
         </button>
         <p className="text-sm text-tinta-500" aria-live="polite">
           {!entrada ? 'Elija el día de llegada' : !salida ? 'Ahora elija el día de salida' : 'Fechas elegidas'}
@@ -58,11 +55,11 @@ export function Calendario({ noDisponibles, entrada, salida, onCambio, calidad, 
           className="grid size-10 place-items-center rounded-full text-tinta-700 hover:bg-stone-100 disabled:opacity-30"
           aria-label="Mes siguiente"
         >
-          <ChevronRight className="size-5" aria-hidden />
+          <ChevronRight className="size-5" />
         </button>
       </div>
 
-      <div className="grid gap-6 sm:grid-cols-2 sm:gap-4">
+      <div className="grid gap-6 sm:grid-cols-2">
         {meses.map((m, i) => (
           <Mes key={m} mes={m} oculto={i === 1} estado={estado} entrada={entrada} salida={salida} salidaMaxima={salidaMaxima} elegir={elegir} />
         ))}
@@ -70,16 +67,14 @@ export function Calendario({ noDisponibles, entrada, salida, onCambio, calidad, 
 
       <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-tinta-500">
         <li className="flex items-center gap-2">
-          <span className="size-4 rounded border border-borde bg-white" aria-hidden /> Disponible
+          <span className="size-4 rounded border border-borde bg-white" /> Disponible
         </li>
         <li className="flex items-center gap-2">
-          <span className="size-4 rounded bg-stone-200" aria-hidden /> No disponible
+          <span className="size-4 rounded bg-stone-200" /> No disponible
         </li>
-        {mesesConSorteo && (
-          <li className="flex items-center gap-2">
-            <span className="size-4 rounded bg-alerta-50 ring-1 ring-alerta-700/30" aria-hidden /> Temporada alta (por sorteo)
-          </li>
-        )}
+        <li className="flex items-center gap-2">
+          <span className="size-4 rounded bg-alerta-50 ring-1 ring-alerta-700/30" /> Temporada alta (por sorteo)
+        </li>
       </ul>
     </div>
   )

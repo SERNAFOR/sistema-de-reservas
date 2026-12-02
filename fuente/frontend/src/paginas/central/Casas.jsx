@@ -18,6 +18,7 @@ import {
   retirarCasa,
   tarifasDiferenciadas,
   ultimoRetiro,
+  useDatos,
 } from '../../datos/servicio.js'
 import { fechaCorta, hoyISO, rangoFechas, sumarDias } from '../../lib/fechas.js'
 import { pesos, plural } from '../../lib/formato.js'
@@ -26,18 +27,49 @@ import { COLUMNAS, TARIFA_MAX, TARIFA_MIN, descargarFormatoCSV, descargarFormato
 import { Aviso, Boton, Campo, Tarjeta, claseEntrada, claseFiltro } from '../../componentes/ui.jsx'
 import { useSesion } from '../../componentes/Perfil.jsx'
 import { Dialogo, nombreRegion } from '../encargada/comun.jsx'
-import { DialogoDirecciones } from './DireccionesCasa.jsx'
-import { CarrilTarifas, EntradaPesos } from './CarrilTarifas.jsx'
+
+const PESTANAS = [
+  ['casas', 'Casas'],
+  ['tarifas', 'Tarifas'],
+  ['bloqueos', 'Bloqueos de fechas'],
+]
+
+export function CasasTarifas() {
+  useDatos()
+  const [pestana, setPestana] = useState('casas')
+  return (
+    <>
+      <h1 className="text-2xl font-bold">Casas y tarifas</h1>
+      <div className="mt-4 flex gap-1 overflow-x-auto border-b border-borde" role="tablist">
+        {PESTANAS.map(([k, t]) => (
+          <button
+            key={k}
+            type="button"
+            role="tab"
+            aria-selected={pestana === k}
+            onClick={() => setPestana(k)}
+            className={`-mb-px shrink-0 border-b-2 px-3 py-2.5 text-[15px] font-medium ${pestana === k ? 'border-verde-700 text-verde-800' : 'border-transparent text-tinta-500 hover:text-tinta-900'}`}
+          >
+            {t}
+          </button>
+        ))}
+      </div>
+      <div className="mt-5">
+        {pestana === 'casas' && <Casas />}
+        {pestana === 'tarifas' && <Tarifas />}
+        {pestana === 'bloqueos' && <Bloqueos />}
+      </div>
+    </>
+  )
+}
 
 /* ---------- Casas: en servicio o retiradas ---------- */
 
-export function Casas() {
+function Casas() {
   const [region, setRegion] = useState('')
   const [retirar, setRetirar] = useState(null)
   const [reincorporar, setReincorporar] = useState(null)
-  const [direcciones, setDirecciones] = useState(null)
   const [hecho, setHecho] = useState(null)
-  const { usuario } = useSesion()
   const todas = listarCasas({ incluirInactivas: true })
   const casas = todas.filter((c) => !region || c.region === region)
   const retiradas = todas.filter((c) => !c.activa).length
@@ -46,7 +78,7 @@ export function Casas() {
     <>
       <div className="grid gap-3 md:grid-cols-2">
         <Aviso tipo="info">
-          <strong>Retirar del sistema</strong> es para una casa que deja de ofrecerse sin fecha de término: venta o entrega del inmueble, término de convenio o daño mayor. Deja de aparecer al buscar, y sus reservas futuras se anulan con aviso.
+          <strong>Retirar del sistema</strong> es para una casa que deja de ofrecerse sin fecha de término: venta o entrega del inmueble, término de convenio o daño mayor. Deja de aparecer al buscar y en el sorteo, y sus reservas futuras se anulan con aviso.
         </Aviso>
         <Aviso tipo="info">
           Para cerrar <strong>fechas concretas</strong> de una casa que sigue en servicio (mantención, fumigación, fuerza mayor), use la pestaña <strong>Bloqueos de fechas</strong>: la casa sigue apareciendo y solo esas noches quedan cerradas.
@@ -65,14 +97,13 @@ export function Casas() {
         <FiltroRegion valor={region} onCambio={setRegion} />
       </div>
       <Tarjeta className="relative mt-3 overflow-x-auto">
-        <table className="w-full min-w-[1000px] text-left text-[15px]">
+        <table className="w-full min-w-[860px] text-left text-[15px]">
           <thead className="border-b border-borde text-[13px] text-tinta-500">
             <tr>
               <th className="px-4 py-3 font-medium">Casa</th>
               <th className="px-4 py-3 text-right font-medium">Capacidad</th>
               <th className="px-4 py-3 text-right font-medium">Tarifa / noche (grados 04–14 · 15–19)</th>
               <th className="px-4 py-3 font-medium">Inventario</th>
-              <th className="px-4 py-3 font-medium">Otras direcciones</th>
               <th className="px-4 py-3 font-medium">Estado</th>
               <th className="px-4 py-3 font-medium">
                 <span className="sr-only">Acción</span>
@@ -107,11 +138,6 @@ export function Casas() {
                     )}
                   </td>
                   <td className="px-4 py-2.5 text-sm">
-                    <button type="button" onClick={() => setDirecciones(c)} className="min-h-11 rounded px-1 text-left font-medium text-verde-700 hover:underline" aria-label={`Editar las direcciones de ${c.nombre}`}>
-                      {c.otras_direcciones?.length ? c.otras_direcciones.map((d) => d.tipo).join(', ') : 'Agregar'}
-                    </button>
-                  </td>
-                  <td className="px-4 py-2.5 text-sm">
                     {c.activa ? (
                       <span className="inline-flex rounded-full bg-verde-100 px-2.5 py-0.5 text-[13px] font-semibold text-verde-800">En servicio</span>
                     ) : (
@@ -143,7 +169,6 @@ export function Casas() {
         </table>
       </Tarjeta>
       {retirar && <DialogoRetiro casa={retirar} onCerrar={() => setRetirar(null)} onListo={setHecho} />}
-      {direcciones && <DialogoDirecciones casa={direcciones} actor={usuario} onCerrar={() => setDirecciones(null)} onListo={setHecho} />}
       {reincorporar && <DialogoReincorporar casa={reincorporar} onCerrar={() => setReincorporar(null)} onListo={setHecho} />}
     </>
   )
@@ -161,7 +186,7 @@ function DialogoRetiro({ casa, onCerrar, onListo }) {
   const valido = motivo && (motivo !== 'Otro motivo' || detalle.trim().length >= 5)
   return (
     <Dialogo titulo={`Retirar ${casa.nombre} del sistema`} onCerrar={onCerrar}>
-      <p className="mt-2 text-[15px] text-tinta-700">La casa dejará de aparecer al buscar, sin fecha de término, hasta que la reincorpore. Si solo necesita cerrar algunas fechas, use un bloqueo.</p>
+      <p className="mt-2 text-[15px] text-tinta-700">La casa dejará de aparecer al buscar y en el sorteo, sin fecha de término, hasta que la reincorpore. Si solo necesita cerrar algunas fechas, use un bloqueo.</p>
       <div className="mt-4 space-y-3">
         <Campo etiqueta="Motivo">
           <select className={claseEntrada} value={motivo} onChange={(e) => setMotivo(e.target.value)}>
@@ -265,7 +290,7 @@ function FiltroRegion({ valor, onCambio }) {
 
 /* ---------- Tarifas: digitar o cargar planilla ---------- */
 
-export function Tarifas() {
+function Tarifas() {
   const [modo, setModo] = useState('digitar')
   const [hecho, setHecho] = useState(null)
   return (
@@ -317,12 +342,10 @@ export function Tarifas() {
 function Digitar({ onListo }) {
   const { usuario } = useSesion()
   const [region, setRegion] = useState('')
-  const [busqueda, setBusqueda] = useState('')
   const [valores, setValores] = useState({})
   const [revisar, setRevisar] = useState(false)
   const casas = listarCasas({ incluirInactivas: true })
-  const texto = busqueda.trim().toLowerCase()
-  const visibles = casas.filter((c) => (!region || c.region === region) && (!texto || `${c.nombre} ${c.localidad ?? ''}`.toLowerCase().includes(texto)))
+  const visibles = casas.filter((c) => !region || c.region === region)
   const clave = (id, tramo) => `${id}|${tramo}`
   const cambios = casas.flatMap((c) =>
     ['a', 'b']
@@ -337,13 +360,45 @@ function Digitar({ onListo }) {
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-tinta-500">Escriba la nueva tarifa en las tarjetas que cambian y guarde todo junto.</p>
-        <div className="flex flex-wrap gap-2">
-          <input type="search" className={claseFiltro} value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Buscar casa" aria-label="Buscar casa" />
-          <FiltroRegion valor={region} onCambio={setRegion} />
-        </div>
+        <p className="text-sm text-tinta-500">Escriba la nueva tarifa en los tramos que cambian y guarde todo junto.</p>
+        <FiltroRegion valor={region} onCambio={setRegion} />
       </div>
-      <CarrilTarifas casas={visibles} valores={valores} onValor={(k, x) => setValores((v) => ({ ...v, [k]: x }))} cambian={new Set(cambios.map((x) => x.casa_id))} />
+      <div className="mt-3 overflow-x-auto rounded-lg border border-borde">
+        <table className="w-full min-w-[640px] text-left text-[15px]">
+          <thead className="border-b border-borde bg-stone-50 text-[13px] text-tinta-500">
+            <tr>
+              <th className="px-4 py-2.5 font-medium">Casa</th>
+              <th className="px-4 py-2.5 font-medium">Grados 04 a 14</th>
+              <th className="px-4 py-2.5 font-medium">Grados 15 a 19</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-borde">
+            {visibles.map((c) => {
+              const cambia = cambios.some((x) => x.casa_id === c.id)
+              return (
+                <tr key={c.id} className={cambia ? 'bg-alerta-50/60' : ''}>
+                  <td className="px-4 py-2">
+                    <span className="font-medium">{c.nombre}</span>
+                    <span className="block text-[13px] text-tinta-500">{nombreRegion(c.region)}</span>
+                  </td>
+                  {['a', 'b'].map((tr) => (
+                    <td key={tr} className="px-4 py-2">
+                      <span className="block text-[13px] tabular-nums text-tinta-500">Vigente {pesos(tarifaTramo(c, tr))}</span>
+                      <div className="mt-1 w-36">
+                        <EntradaPesos
+                          value={valores[clave(c.id, tr)] ?? ''}
+                          onChange={(x) => setValores({ ...valores, [clave(c.id, tr)]: x })}
+                          etiqueta={`Nueva tarifa de ${c.nombre}, ${TRAMOS[tr].toLowerCase()}`}
+                        />
+                      </div>
+                    </td>
+                  ))}
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
       {fuera.length > 0 && (
         <div className="mt-3">
           <Aviso tipo="error">
@@ -642,8 +697,16 @@ function TarifasDiferenciadas() {
   )
 }
 
+function EntradaPesos({ value, onChange, etiqueta }) {
+  return (
+    <div className="relative">
+      <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-tinta-400">$</span>
+      <input className={`${claseEntrada} pl-7 tabular-nums`} type="number" min="0" step="1000" value={value} onChange={(e) => onChange(e.target.value)} aria-label={etiqueta} />
+    </div>
+  )
+}
 
-export function Bloqueos() {
+function Bloqueos() {
   const { usuario } = useSesion()
   const hoy = hoyISO()
   const casas = listarCasas({ incluirInactivas: true })

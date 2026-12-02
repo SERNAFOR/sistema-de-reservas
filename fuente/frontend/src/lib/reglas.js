@@ -1,15 +1,13 @@
 /**
  * Reglas del Reglamento General de Uso de Casas de Veraneo o Descanso
  * (propuesta de actualización, octubre 2026) y decisiones de Bienestar/UIA.
- * Desde el 06-11-2026 las tarifas por grado y el desistimiento siguen la
- * práctica vigente del Memorándum N° 6188/2026, por decisión de Álvaro
- * Zegers: donde el reglamento propuesto dice otra cosa, se anota. Desde el
- * 12-11-2026 no hay temporadas altas ni sorteo: el sistema lo usan solo los
- * encargados y registran por orden de llegada lo que tiene disponibilidad.
+ * Desde el 06-11-2026 los turnos, las tarifas por grado, el desistimiento y
+ * las cuotas de temporada alta siguen la práctica vigente del Memorándum
+ * N° 6188/2026 (llamado a postular, verano 2027), por decisión de Álvaro
+ * Zegers: donde el reglamento propuesto dice otra cosa, se anota.
  *
- * Todo lo que el reglamento deja como número está en PARAMETROS; el encargado
- * nacional cambia los editables en Configuración › Parámetros, con fecha de
- * vigencia (datos/configuracion.js).
+ * Todo lo que el reglamento deja como número está en PARAMETROS: en la
+ * versión con base de datos, el perfil Administración Oficina Central los edita.
  */
 
 import { diasEntre, fechaCorta, hoyISO, mesDe, nombreMes, restarDiasHabiles, sumarDias } from './fechas.js'
@@ -20,11 +18,9 @@ export const PARAMETROS = {
   aviso_desistimiento_dias_habiles: 10, // Memo 6188/2026 (el reglamento propuesto dice 7 días corridos, Art. 10 a)
   aviso_retiro_anticipado_dias: 2, // Art. 10 e)
   dias_aseo_entre_reservas: 1, // decisión de Bienestar
-  // Temporadas altas con sorteo, solo en la etapa 2 (decisión 18-11-2026); cada temporada puede fijar otros.
-  noches_turno_temporada_alta: 6, // Memo 6188/2026 (el reglamento propuesto dice máximo 7, Art. 6 b)
+  reservas_por_mes: 1, // Art. 7
+  noches_turno_temporada_alta: 6, // Memo 6188/2026 (el reglamento propuesto dice máximo 7, Art. 6 b); cada temporada puede fijar otro
   cuotas_temporada_alta: 6, // Memo 6188/2026: 6 cuotas; cada temporada fija el mes de la primera
-  // Decisión 13-11-2026 (15:59): reemplaza la regla del Art. 7 (una reserva por mes en cualquier casa).
-  reservas_misma_casa_por_mes: 1, // veces que una persona puede reservar la misma casa en un mes calendario
   cuotas_maximas_planilla: 3, // reserva directa: decisión de Bienestar (Anexo A pide el número de cuotas)
   hora_ingreso: '15:00', // Art. 12
   hora_salida: '12:00', // Art. 12
@@ -38,10 +34,18 @@ export const PARAMETROS = {
  * exista la resolución, se usa un adicional REFERENCIAL por noche sobre la
  * tarifa de afiliado.
  */
+export const ADICIONAL_TARIFA = { afiliado: 0, jubilado: 0, no_afiliado: 5000, otro_servicio: 15000 }
+
+/**
+ * Temporadas altas: se asignan por sorteo (Art. 6), no por reserva directa.
+ * Las define Oficina Central en la pestaña Sorteo (datos/servicio.js las
+ * copia aquí). `desde` = llegada del primer turno; `hasta` = salida del último:
+ * se cierran las noches desde `desde` hasta el día anterior a `hasta`.
+ */
+export const TEMPORADAS_ALTAS = []
+
 /** Frase para los mensajes: «la temporada de verano 2027», «las vacaciones de invierno 2027». */
 export const fraseTemporada = (t) => (t.tipo === 'invierno' ? `las vacaciones de invierno ${t.desde.slice(0, 4)}` : `la temporada de verano ${t.desde.slice(0, 4)}`)
-
-export const ADICIONAL_TARIFA = { afiliado: 0, jubilado: 0, no_afiliado: 5000, otro_servicio: 15000 }
 
 /** Calidad del usuario/a responsable (Anexo A). */
 export const CALIDADES = {
@@ -55,11 +59,9 @@ export const CALIDADES = {
  * Formas de pago según la calidad (decisión 20-10-2026, ajusta el Art. 21):
  * - Funcionarios de CONAF (afiliados activos y no afiliados): descuento por planilla.
  * - Funcionarios de CONAF a plazo fijo: planilla o transferencia.
- * - Afiliados jubilados y funcionarios de otros servicios públicos: transferencia
- *   electrónica, antes de llegar (pago anticipado de toda la estadía).
- * Decisión 13-11-2026 (15:00): no hay pago en efectivo. Con transferencia la
- * reserva queda confirmada al registrarla y el pago queda pendiente hasta que la
- * encargada regional (su región) o el encargado nacional registran que llegó.
+ * - Afiliados jubilados y funcionarios de otros servicios públicos: transferencia,
+ *   antes de llegar (pago anticipado de toda la estadía).
+ * Se eliminó el pago en dependencias de Bienestar.
  */
 export function formasDePago(u) {
   if (u.calidad === 'jubilado' || u.calidad === 'otro_servicio') return ['transferencia']
@@ -108,6 +110,8 @@ export const CONDICIONES_USO = [
   `Si se retira antes de tiempo, avise con ${PARAMETROS.aviso_retiro_anticipado_dias} días; sin aviso se cobra el período completo (Art. 10 e).`,
 ]
 
+export const temporadaAltaDe = (iso) => TEMPORADAS_ALTAS.find((t) => iso >= t.desde && iso < t.hasta)
+
 /**
  * Última fecha de llegada que puede elegir una persona. Las reservas se
  * confirman solas si hay disponibilidad (decisión 20-10-2026), así que el
@@ -135,20 +139,25 @@ export function nochesNoDisponibles(ocupaciones) {
   return set
 }
 
+/** Noches de temporada alta que quedaron vacantes tras el sorteo (se reservan directo). */
+const SIN_LIBERAR = new Set()
+
 /** Estado de una noche para el calendario. */
-export function estadoNoche(iso, noDisponibles, hoy = hoyISO(), calidad) {
+export function estadoNoche(iso, noDisponibles, hoy = hoyISO(), calidad, liberadas = SIN_LIBERAR) {
   if (iso <= hoy) return 'pasado'
   if (iso > limiteReserva(hoy, calidad)) return 'fuera_plazo'
+  if (temporadaAltaDe(iso) && !liberadas.has(iso)) return 'temporada_alta'
   if (noDisponibles.has(iso)) return 'ocupado'
   return 'disponible'
 }
 
+const vigente = (r, hoy) => !['desistida', 'anulada'].includes(r.estado) && r.salida > hoy
 
 /**
  * Valida un rango de fechas para un solicitante.
  * Devuelve una lista de mensajes; vacía = se puede solicitar.
  */
-export function validarFechas({ entrada, salida, noDisponibles, reservasUsuario = [], hoy = hoyISO(), calidad, casaId }) {
+export function validarFechas({ entrada, salida, noDisponibles, reservasUsuario = [], hoy = hoyISO(), calidad, liberadas = SIN_LIBERAR }) {
   const errores = []
   if (!entrada || !salida) return ['Elija la fecha de llegada y la de salida.']
   if (salida <= entrada) return ['La salida debe ser posterior a la llegada.']
@@ -162,22 +171,18 @@ export function validarFechas({ entrada, salida, noDisponibles, reservasUsuario 
     )
 
   let d = entrada
+  let alta = null
   let ocupada = false
   while (d < salida) {
+    if (!liberadas.has(d)) alta ??= temporadaAltaDe(d)
     if (noDisponibles.has(d)) ocupada = true
     d = sumarDias(d, 1)
   }
+  if (alta) errores.push(`Las fechas caen en ${fraseTemporada(alta)}, que se asigna por sorteo entre quienes postulen (Art. 6).`)
   if (ocupada) errores.push('Hay noches ocupadas en ese rango (se deja un día libre entre reservas para aseo).')
 
-  // Misma casa por mes (decisión 13-11-2026, 15:59; reemplaza el Art. 7): cuentan las
-  // vigentes y las realizadas cuya llegada cae en el mes calendario de la nueva llegada.
-  if (casaId != null) {
-    const max = PARAMETROS.reservas_misma_casa_por_mes
-    const mes = mesDe(entrada)
-    const enLaCasa = reservasUsuario.filter((r) => r.casa_id === casaId && !['desistida', 'anulada'].includes(r.estado) && mesDe(r.entrada) === mes)
-    if (enLaCasa.length >= max)
-      errores.push(`Ya reservó esta casa ${enLaCasa.length === 1 ? 'una vez' : `${enLaCasa.length} veces`} en ${nombreMes(entrada)} (${enLaCasa.map((r) => r.codigo).join(', ')}). Se permite${max === 1 ? ' una vez' : `n ${max} veces`} por mes calendario en la misma casa.`)
-  }
+  const otra = reservasUsuario.find((r) => vigente(r, hoy) && mesDe(r.entrada) === mesDe(entrada))
+  if (otra) errores.push(`Ya tiene una reserva en ${nombreMes(entrada)}. Se permite una reserva por mes calendario (Art. 7).`)
   return errores
 }
 
@@ -196,40 +201,25 @@ export function cargoDesistimiento(reserva, hoy = hoyISO()) {
 }
 
 /**
- * Transferencia aún no registrada (decisión 13-11-2026, 15:00; reemplaza el
- * «por confirmar» del 02-11-2026): la reserva está confirmada y con la ficha
- * enviada, pero el pago queda pendiente en Cobros.
+ * Pago por transferencia aún no comprobado (decisión 02-11-2026): la reserva
+ * queda «por confirmar» con las fechas apartadas, y se confirma cuando Oficina
+ * Central registra el pago. Las de planilla se confirman al instante.
  */
-export const pagoPendiente = (r) => r.estado === 'confirmada' && r.forma_pago?.tipo === 'transferencia' && !r.pago
-
-export const FORMAS_PAGO = { planilla: 'Descuento por planilla', transferencia: 'Transferencia electrónica' }
+export const porConfirmar = (r) => r.estado === 'confirmada' && r.forma_pago?.tipo === 'transferencia' && !r.pago
 
 /** Estado visible de una reserva según la fecha de hoy. */
 export function estadoReserva(r, hoy = hoyISO()) {
   if (['desistida', 'anulada'].includes(r.estado)) return r.estado
   if (r.salida <= hoy) return 'finalizada'
   if (r.entrada <= hoy) return 'en_curso'
-  return 'confirmada'
+  return porConfirmar(r) ? 'por_confirmar' : 'confirmada'
 }
 
 export const ESTADOS = {
+  por_confirmar: { etiqueta: 'Por confirmar', clase: 'bg-alerta-50 text-alerta-700' },
   confirmada: { etiqueta: 'Confirmada', clase: 'bg-verde-100 text-verde-800' },
   en_curso: { etiqueta: 'En curso', clase: 'bg-sky-100 text-sky-800' },
   finalizada: { etiqueta: 'Finalizada', clase: 'bg-stone-200 text-tinta-700' },
   anulada: { etiqueta: 'Anulada por Bienestar', clase: 'bg-error-50 text-error-700' },
   desistida: { etiqueta: 'Desistida', clase: 'bg-stone-100 text-tinta-500 line-through decoration-1' },
-}
-
-/**
- * Vía por la que la persona pidió la reserva al encargado (decisión 12-11-2026):
- * el sistema registra lo que llega por cualquier canal. Obligatoria al registrar.
- */
-export const VIAS = {
-  telefono: 'Teléfono',
-  correo: 'Correo electrónico',
-  presencial: 'Presencial',
-  whatsapp: 'WhatsApp',
-  otra: 'Otra',
-  // Etapa 2 (decisión 18-11-2026): la persona reservó por sí misma. No se elige al registrar.
-  aplicativo: 'Aplicativo (reservó la persona)',
 }

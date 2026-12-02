@@ -1,16 +1,13 @@
 import { createContext, useContext, useMemo, useState } from 'react'
 import { porId } from '../datos/usuarios.js'
-import { nominaDeClaims, perfilDeClaims } from '../datos/iam.js'
 
-const CLAVE = 'reserva_veraneo_sesion_v4'
+const CLAVE = 'reserva_veraneo_sesion_v2'
 const Contexto = createContext(null)
 
 /**
- * Sesión de la maqueta: guarda los datos que el COIPO IAM (simulado) entregó
- * al ingresar (`claims`: sub, username, email, role, region_id). El perfil sale
- * del rol del IAM y la región, de `region_id`; la nómina solo aporta el nombre
- * y el cargo. Una sesión guardada sin rol válido se descarta. En producción la
- * sesión la emite el backend tras canjear el código del IAM (patrón BFF).
+ * Sesión de la maqueta. Guarda quién ingresó: una persona de la nómina (por su
+ * id) o un funcionario de otro servicio (con los datos que declaró).
+ * En producción la sesión la emite el backend tras validar el código.
  */
 function leer() {
   try {
@@ -21,10 +18,36 @@ function leer() {
 }
 
 function resolver(s) {
-  const perfil = perfilDeClaims(s?.claims)
-  const persona = porId(nominaDeClaims(s?.claims))
-  if (!perfil || !persona) return null
-  return { ...persona, perfil, region: s.claims.region_id ?? null, correo: s.claims.email, usuario_iam: s.claims.username }
+  if (!s) return null
+  if (s.demo) {
+    // Solo maqueta: RUT válido que no está en la nómina de prueba.
+    return {
+      ...s.demo,
+      id: 'demo-' + s.demo.rut,
+      calidad: 'afiliado',
+      plazo_fijo: false,
+      perfil: 'solicitante',
+      rol: 'Funcionario/a (persona de demostración)',
+      unidad: 'Oficina Central',
+      region: '13',
+      grupo_familiar: [],
+      demostracion: true,
+    }
+  }
+  if (s.externo) {
+    return {
+      ...s.externo,
+      id: 'ext-' + s.externo.rut,
+      calidad: 'otro_servicio',
+      plazo_fijo: false,
+      perfil: 'solicitante',
+      rol: 'Funcionario/a de ' + s.externo.institucion,
+      unidad: s.externo.institucion,
+      region: s.externo.region ?? '',
+      grupo_familiar: [],
+    }
+  }
+  return porId(s.id)
 }
 
 export function ProveedorSesion({ children }) {
@@ -57,8 +80,4 @@ export const useSesion = () => useContext(Contexto)
 
 /** Inicio de cada perfil. */
 // eslint-disable-next-line react-refresh/only-export-components
-export const INICIO = { encargada: '/encargada/reservas', central: '/central', trabajador: '/trabajador' }
-
-/** Nombre de cada perfil con ingreso. Oficina Central se llama Encargado nacional desde el 12-11-2026. */
-// eslint-disable-next-line react-refresh/only-export-components
-export const PERFIL_ETIQUETA = { encargada: 'Encargada regional', central: 'Encargado nacional', trabajador: 'Trabajador/a de CONAF' }
+export const INICIO = { solicitante: '/', encargada: '/encargada', central: '/central', uia: '/uia' }

@@ -1,9 +1,6 @@
 import { useState } from 'react'
 import { Dices, Download, ShieldCheck } from 'lucide-react'
-import { desistirReserva, listarCasas, obtenerReserva, useDatos } from '../../datos/servicio.js'
-import { demanda, postulacionAbierta, postulaciones, realizarSorteo, responderOferta, sorteoVigente, turnosVacantes, vencerOferta } from '../../datos/temporadas.js'
-import { etapaAbierta } from '../../datos/etapa.js'
-import { Link } from 'react-router-dom'
+import { demanda, desistirReserva, listarCasas, obtenerReserva, postulaciones, realizarSorteo, sorteoVigente, turnosVacantes, useDatos, vencerOferta } from '../../datos/servicio.js'
 import { fechaCorta, fechaLarga, rangoFechas } from '../../lib/fechas.js'
 import { plural } from '../../lib/formato.js'
 import { CALIDADES } from '../../lib/reglas.js'
@@ -18,26 +15,10 @@ import { Dialogo, nombreRegion } from '../encargada/comun.jsx'
 
 const fechaHora = (iso) => `${fechaCorta(iso.slice(0, 10), true)}, ${iso.slice(11, 16)}`
 
-/** Temporadas altas y sorteo del encargado nacional: solo en la etapa 2 (decisión 18-11-2026). Restaurado de e81ce1d. */
 export function SorteoCentral() {
   useDatos()
   const s = sorteoVigente()
   const lista = postulaciones().filter((p) => p.estado !== 'retirada')
-  if (!etapaAbierta())
-    return (
-      <>
-        <h1 className="text-2xl font-bold">Temporadas altas y sorteo</h1>
-        <div className="mt-4 max-w-2xl">
-          <Aviso tipo="info">
-            En la marcha blanca no hay sorteo: verano e invierno se registran por orden de llegada. Las temporadas con postulación y sorteo rigen cuando se abre la etapa 2 en{' '}
-            <Link to="/central/configuracion?pestana=etapa" className="font-medium underline">
-              Configuración › Etapa
-            </Link>
-            .
-          </Aviso>
-        </div>
-      </>
-    )
   return (
     <>
       <h1 className="text-2xl font-bold">Temporadas altas y sorteo</h1>
@@ -57,7 +38,7 @@ function SorteoEnCurso({ s, lista }) {
   return (
     <div className="mt-10 border-t border-borde pt-8">
       <div className="flex flex-wrap items-center gap-3">
-        <h2 className="text-xl font-bold">{s.estado === 'sorteado' ? 'Resultado del sorteo' : 'Sorteo en curso'} · {s.nombre}</h2>
+        <h2 className="text-xl font-bold">Sorteo en curso · {s.nombre}</h2>
         <span className={`rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${s.estado === 'sorteado' ? 'bg-verde-100 text-verde-800' : 'bg-sky-100 text-sky-800'}`}>
           {s.estado === 'sorteado' ? 'Sorteo realizado' : 'Postulación abierta'}
         </span>
@@ -97,17 +78,6 @@ function Postulacion({ sorteo: s, lista }) {
         <Indicador etiqueta="Turnos con postulantes" valor={conDemanda} detalle={`${ofrecidos - conDemanda} sin postulantes por ahora`} />
         <Indicador etiqueta="Postulantes por cupo" valor={(lista.length / Math.max(1, conDemanda)).toLocaleString('es-CL', { maximumFractionDigits: 1 })} detalle="En los turnos con demanda" />
       </div>
-
-      {postulacionAbierta() && (
-        <div className="mt-5 flex flex-col gap-3 rounded-xl border border-verde-200 bg-verde-50 p-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-[15px] text-verde-800">
-            <strong>Los trabajadores postulan desde el aplicativo.</strong> Las de jubilados/as, o de quien lo pida, las registran los encargados en «Registrar postulación»; ahí también se retira una postulación.
-          </p>
-          <Boton a="/gestion/postular" className="shrink-0">
-            Registrar postulación
-          </Boton>
-        </div>
-      )}
 
       <div className="mt-5 rounded-xl border border-borde bg-white p-4 sm:flex sm:items-center sm:justify-between sm:gap-6 sm:p-5">
         <div>
@@ -176,7 +146,6 @@ function Postulacion({ sorteo: s, lista }) {
             <li>En cada casa y turno se ordena al azar a los postulantes; quienes tienen prioridad quedan primero (Art. 6 a).</li>
             <li>La primera persona se adjudica el turno y su reserva queda confirmada. El resto queda en lista de espera, en ese orden (Art. 6 d).</li>
             <li>Se avisa el resultado por correo a cada postulante (Art. 6 c). Los turnos sin postulantes quedan vacantes para reserva directa.</li>
-            <li>Si una reserva registrada antes del sorteo ya ocupa el turno, la postulación queda sin cupo.</li>
             <li>Se registra la semilla del sorteo para poder reproducir y auditar el resultado.</li>
           </ul>
           <p className="mt-3 text-[15px] font-medium">{plural(lista.length, 'postulación', 'postulaciones')} participan.</p>
@@ -239,7 +208,7 @@ function Resultados({ sorteo: s, lista }) {
         <Indicador etiqueta="Sin cupo o sin posibilidad" valor={otros.length} detalle="Rechazaron, vencieron o Art. 10 d" />
       </div>
 
-      <div className="mt-6 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-borde" role="tablist">
+      <div className="mt-6 flex gap-1 overflow-x-auto border-b border-borde" role="tablist">
         {[
           ['adjudicados', `Adjudicados (${adjudicados.length})`],
           ['espera', `Lista de espera (${espera.length})`],
@@ -267,7 +236,6 @@ function Resultados({ sorteo: s, lista }) {
 }
 
 function Adjudicados({ lista }) {
-  const { usuario } = useSesion()
   const [desistir, setDesistir] = useState(null)
   const [region, setRegion] = useState('')
   const [todos, setTodos] = useState(false)
@@ -331,7 +299,7 @@ function Adjudicados({ lista }) {
             <Boton
               variante="peligro"
               onClick={() => {
-                desistirReserva(desistir.reserva, usuario)
+                desistirReserva(desistir.reserva)
                 setDesistir(null)
               }}
             >
@@ -356,7 +324,7 @@ function Espera({ lista }) {
   return (
     <>
       <p className="mb-3 text-[15px] text-tinta-500">
-        Por cada turno, en el orden del sorteo. Cuando alguien desiste, el sistema ofrece el cupo por correo a la primera persona, que tiene {HORAS_OFERTA} horas para responder; cuando responda, registre su respuesta aquí. Si no responde, pasa a la siguiente.
+        Por cada turno, en el orden del sorteo. Cuando alguien desiste, el sistema ofrece el cupo por correo a la primera persona, que tiene {HORAS_OFERTA} horas para aceptar; si no responde, pasa a la siguiente.
       </p>
       <div className="grid gap-3 md:grid-cols-2">
         {grupos.map((g) => (
@@ -376,14 +344,6 @@ function Espera({ lista }) {
                         <EstadoPostulacion estado="ofertada" />
                         <span className="basis-full pl-8 text-[13px] text-tinta-500">
                           Oferta enviada el {fechaHora(p.oferta.enviada_en)}; vence el {fechaHora(p.oferta.vence_en)}.{' '}
-                          <button type="button" onClick={() => responderOferta(p.codigo, true)} className="font-medium text-verde-700 hover:underline">
-                            Acepta
-                          </button>
-                          {' · '}
-                          <button type="button" onClick={() => responderOferta(p.codigo, false)} className="font-medium text-verde-700 hover:underline">
-                            No acepta
-                          </button>
-                          {' · '}
                           <button type="button" onClick={() => vencerOferta(p.codigo)} className="font-medium text-verde-700 hover:underline">
                             Simular plazo vencido
                           </button>

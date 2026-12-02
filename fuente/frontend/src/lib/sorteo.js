@@ -1,7 +1,5 @@
 /**
- * Sorteo de temporada alta (Art. 6 del reglamento). Rige solo en la etapa 2
- * (decisión 18-11-2026): en la marcha blanca verano e invierno se registran
- * por orden de llegada. Restaurado de e81ce1d (quitado el 13-11-2026).
+ * Sorteo de temporada alta (Art. 6 del reglamento).
  *
  * Turnos (decisión 06-11-2026, práctica del Memorándum N° 6188/2026):
  * - Turnos fijos de 6 noches. Cada temporada tiene un calendario general y,
@@ -71,12 +69,6 @@ export const calendarioTemporada = (t) => ({
   cuotas: Number(t.cuotas) || PARAMETROS.cuotas_temporada_alta,
   primera_cuota: t.primera_cuota ?? null,
 })
-
-/**
- * Descuento por planilla de un turno de temporada alta: en las cuotas que fija
- * la temporada, desde el mes de la primera (Memo 6188/2026: 6 cuotas desde marzo).
- */
-export const pagoTemporada = (temporada) => ({ tipo: 'planilla', cuotas: temporada.cuotas ?? PARAMETROS.cuotas_temporada_alta, desde_mes: temporada.primera_cuota ?? null, autorizacion: true })
 
 /** Quién puede postular (decisión 20-10-2026). */
 export const puedePostular = (u) => u?.calidad !== 'otro_servicio'

@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Clock } from 'lucide-react'
-import { listarCasas } from '../datos/servicio.js'
-import { responderOferta, retirarPostulacion } from '../datos/temporadas.js'
+import { listarCasas, responderOferta, retirarPostulacion } from '../datos/servicio.js'
 import { fechaCorta, rangoFechas, sumarDias } from '../lib/fechas.js'
 import { plural } from '../lib/formato.js'
 import { PARAMETROS } from '../lib/reglas.js'
@@ -41,22 +40,16 @@ const fechaHora = (iso) => {
   return `${Number(d.slice(8, 10))}/${d.slice(5, 7)} a las ${h.slice(0, 5)}`
 }
 
-/**
- * Estado de una postulación. La ve el trabajador en Mis reservas (`propio`,
- * etapa 2, 18-11-2026), que retira o responde un cupo ofrecido; o el encargado
- * que registra lo que la persona le pide (`actor`).
- */
-export function TarjetaPostulacion({ postulacion: p, sorteo, onReserva, propio = false, actor }) {
+/** Estado de la postulación del solicitante, con las acciones que correspondan. */
+export function TarjetaPostulacion({ postulacion: p, sorteo, onReserva }) {
   const [confirmarRetiro, setConfirmarRetiro] = useState(false)
   const salida = salidaTurno(p)
 
   const texto = {
-    postulada: `El sorteo se realiza al cierre de la postulación. El resultado se avisa por correo a ${p.contacto.correo}.`,
-    adjudicada: `Se adjudicó el turno. La reserva ${p.reserva} quedó confirmada y se envió la ficha por correo.`,
-    espera: `No se adjudicó el turno. Quedó en el lugar ${p.posicion} de la lista de espera: si alguien desiste, se le ofrece el cupo por correo y tiene ${HORAS_OFERTA} horas para responder.`,
-    ofertada: propio
-      ? 'Se liberó el turno al que postuló. Si no responde dentro del plazo, el cupo pasa a la siguiente persona de la lista.'
-      : 'Se liberó el turno al que postuló y se le ofreció por correo. Cuando la persona responda, registre su respuesta; si no responde dentro del plazo, el cupo pasa a la siguiente de la lista.',
+    postulada: `El sorteo se realiza al cierre de la postulación. Le avisaremos el resultado por correo a ${p.contacto.correo}.`,
+    adjudicada: `Se adjudicó el turno. Su reserva ${p.reserva} quedó confirmada y le enviamos el comprobante por correo.`,
+    espera: `No se adjudicó el turno. Quedó en el lugar ${p.posicion} de la lista de espera: si alguien desiste, le ofreceremos el cupo por correo y tendrá ${HORAS_OFERTA} horas para aceptarlo.`,
+    ofertada: 'Se liberó el turno al que postuló. Si no responde dentro del plazo, el cupo pasa a la siguiente persona de la lista.',
     excluida: p.motivo,
     sin_cupo: p.motivo,
   }[p.estado]
@@ -80,7 +73,7 @@ export function TarjetaPostulacion({ postulacion: p, sorteo, onReserva, propio =
           {texto && <p className="mt-2 text-[15px] text-tinta-700">{texto}</p>}
           {p.estado === 'ofertada' && (
             <p className="mt-2 inline-flex items-center gap-1.5 text-[15px] font-semibold text-alerta-700">
-              <Clock className="size-4" aria-hidden /> Plazo para responder: {fechaHora(p.oferta.vence_en)}
+              <Clock className="size-4" aria-hidden /> Responda antes del {fechaHora(p.oferta.vence_en)}
             </p>
           )}
         </div>
@@ -89,7 +82,7 @@ export function TarjetaPostulacion({ postulacion: p, sorteo, onReserva, propio =
       {p.estado === 'ofertada' && (
         <div className="mt-4 flex flex-wrap justify-end gap-2">
           <Boton variante="secundario" onClick={() => responderOferta(p.codigo, false)}>
-            {propio ? 'No acepto' : 'Registrar que no acepta'}
+            No, liberar el cupo
           </Boton>
           <Boton
             onClick={() => {
@@ -97,13 +90,13 @@ export function TarjetaPostulacion({ postulacion: p, sorteo, onReserva, propio =
               if (codigo) onReserva?.(codigo)
             }}
           >
-            {propio ? 'Acepto el turno' : 'Registrar que acepta el turno'}
+            Aceptar el turno
           </Boton>
         </div>
       )}
       {p.estado === 'adjudicada' && p.reserva && (
         <div className="mt-4 flex justify-end">
-          <Boton variante="secundario" a={`${propio ? '/trabajador' : '/gestion'}/reserva/${p.reserva}`}>
+          <Boton variante="secundario" a={`/reserva/${p.reserva}`}>
             Ver reserva
           </Boton>
         </div>
@@ -112,16 +105,16 @@ export function TarjetaPostulacion({ postulacion: p, sorteo, onReserva, propio =
         <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
           {confirmarRetiro ? (
             <>
-              <span className="text-[15px] text-tinta-700">{propio ? '¿Retirar su postulación?' : '¿Retirar la postulación a pedido de la persona?'} Puede volver a postular mientras siga abierta.</span>
+              <span className="text-[15px] text-tinta-700">¿Retirar la postulación? Puede volver a postular mientras siga abierta.</span>
               <Boton variante="secundario" onClick={() => setConfirmarRetiro(false)}>
                 Volver
               </Boton>
-              <Boton variante="peligro" onClick={() => retirarPostulacion(p.codigo, actor)}>
+              <Boton variante="peligro" onClick={() => retirarPostulacion(p.codigo)}>
                 Sí, retirar
               </Boton>
             </>
           ) : (
-            <Boton variante="peligro" onClick={() => setConfirmarRetiro(true)}>
+            <Boton variante="textoPeligro" onClick={() => setConfirmarRetiro(true)}>
               Retirar postulación
             </Boton>
           )}
