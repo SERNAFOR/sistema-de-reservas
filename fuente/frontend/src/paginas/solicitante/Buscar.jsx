@@ -7,7 +7,7 @@ import { fechaLarga, rangoFechas } from '../../lib/fechas.js'
 import { pesos, plural } from '../../lib/formato.js'
 import { PARAMETROS, fraseTemporada, tarifaPara } from '../../lib/reglas.js'
 import { rutaFoto } from '../../componentes/fotos.js'
-import { Aviso, Campo, claseEntrada } from '../../componentes/ui.jsx'
+import { Campo, claseEntrada } from '../../componentes/ui.jsx'
 import { useSesion } from '../../componentes/Perfil.jsx'
 
 const nombreRegion = (c) => REGIONES.find((r) => r.codigo === c)?.nombre ?? ''
@@ -34,18 +34,9 @@ export function Buscar() {
         Hola, {usuario.nombre.split(' ')[0]}. ¿Dónde quiere descansar?
       </h1>
       <p className="mt-1 text-[15px] text-tinta-500">
-        {usuario.calidad === 'otro_servicio'
-          ? `Reserve una casa de veraneo de Bienestar con hasta ${PARAMETROS.anticipacion_maxima_otro_servicio_dias} días de anticipación. Si las fechas están libres, la reserva se confirma al instante; si paga por transferencia, cuando Bienestar compruebe el pago.`
-          : `Reserve una casa de veraneo de Bienestar con hasta ${PARAMETROS.anticipacion_maxima_dias} días de anticipación. Si las fechas están libres, la reserva se confirma al instante; si paga por transferencia, cuando Bienestar compruebe el pago.`}
+        {`Reserve una casa de veraneo de Bienestar con hasta ${PARAMETROS.anticipacion_maxima_dias} días de anticipación. Si las fechas están libres, la reserva se confirma al instante; si paga por transferencia, cuando Bienestar compruebe el pago.`}
       </p>
       <AvisoSorteo usuario={usuario} />
-      {usuario.calidad === 'otro_servicio' && (
-        <div className="mt-4">
-          <Aviso tipo="info">
-            Como funcionario/a de otro servicio público, puede reservar cupos que el personal de CONAF no ha tomado, con hasta {PARAMETROS.anticipacion_maxima_otro_servicio_dias} días de anticipación, tarifa diferenciada y pago anticipado de toda la estadía (Art. 9).
-          </Aviso>
-        </div>
-      )}
 
       <div className="mt-5 rounded-xl border border-borde bg-white p-4" role="search">
         <Campo etiqueta="Región" className="max-w-sm">

@@ -23,6 +23,8 @@ import { rutaFoto } from '../../componentes/fotos.js'
 import { Aviso, Boton, Campo, Tarjeta, claseEntrada } from '../../componentes/ui.jsx'
 import { useSesion } from '../../componentes/Perfil.jsx'
 import { CuadroTransferencia } from '../../componentes/Transferencia.jsx'
+import { FORMALIZACION_VACIA, erroresFormalizacion, pideRespaldo, registroIngreso } from '../../lib/asistida.js'
+import { Formalizacion } from '../gestion/Formalizacion.jsx'
 
 const PASOS = ['Fechas', 'Quiénes van', 'Pago y confirmación']
 const nombreRegion = (c) => REGIONES.find((r) => r.codigo === c)?.nombre ?? '—'
@@ -67,6 +69,7 @@ export function Reservar({ titular, gestor, casaId, onCambiar }) {
   const [acepta, setAcepta] = useState(false)
   const [intento, setIntento] = useState(false)
   const [ocupada, setOcupada] = useState(false)
+  const [formal, setFormal] = useState(FORMALIZACION_VACIA)
 
   if (!casa) return <p>No encontramos esa casa.</p>
 
@@ -98,7 +101,10 @@ export function Reservar({ titular, gestor, casaId, onCambiar }) {
       : null
 
   const pagoValido = pago === 'planilla' ? autoriza || asistida : pago === 'transferencia' ? vioCuenta : false
-  const pasoValido = [erroresFechas.length === 0, !excede && !otrosConError && !contactoError && !errorGrupo && !errorPerro, acepta && pagoValido]
+  const sinIngreso = asistida && pideRespaldo(usuario.calidad)
+  const erroresFormal = asistida ? erroresFormalizacion(formal, usuario.calidad) : {}
+  const formalValida = !Object.values(erroresFormal).some(Boolean)
+  const pasoValido = [erroresFechas.length === 0, !excede && !otrosConError && !contactoError && !errorGrupo && !errorPerro, acepta && pagoValido && formalValida]
   const glosa = glosaTransferencia(casa, proximoCodigo())
   const elegirTransferencia = () => {
     setPago('transferencia')
@@ -133,10 +139,7 @@ export function Reservar({ titular, gestor, casaId, onCambiar }) {
         pago === 'planilla'
           ? { tipo: 'planilla', cuotas, autorizacion: !asistida }
           : { tipo: 'transferencia', anticipado: true, glosa },
-      ...(asistida && {
-        registrada_por: { nombre: gestor.nombre, perfil: gestor.perfil, region: gestor.region ?? null },
-        aceptacion_pendiente: true,
-      }),
+      ...(asistida && { ingreso: registroIngreso(gestor, formal, usuario.calidad) }),
     })
     if (!codigo) {
       setOcupada(true)
@@ -203,9 +206,7 @@ export function Reservar({ titular, gestor, casaId, onCambiar }) {
                   <Dato t="Calidad" v={CALIDADES[usuario.calidad] + (usuario.plazo_fijo ? ' · contrato a plazo fijo' : '')} />
                 </dl>
                 <p className="mt-3 text-[13px] text-tinta-500">
-                  {usuario.calidad === 'otro_servicio'
-                    ? 'Datos que usted declaró al ingresar.'
-                    : 'Datos de la nómina de CONAF y Bienestar. Si hay un error, avise a su encargada regional.'}
+                  {origenDatos(usuario, asistida)}
                 </p>
               </Tarjeta>
 
@@ -314,7 +315,7 @@ export function Reservar({ titular, gestor, casaId, onCambiar }) {
                   <Campo etiqueta="Teléfono">
                     <input className={claseEntrada} type="tel" value={telefono} onChange={(e) => setTelefono(e.target.value)} autoComplete="tel" />
                   </Campo>
-                  <Campo etiqueta="Correo" ayuda="Aquí le avisaremos la confirmación.">
+                  <Campo etiqueta="Correo" ayuda={asistida ? 'Aquí se envían la confirmación y los avisos de la reserva.' : 'Aquí le avisaremos la confirmación.'}>
                     <input className={claseEntrada} type="email" value={correo} onChange={(e) => setCorreo(e.target.value)} autoComplete="email" />
                   </Campo>
                 </div>
@@ -333,8 +334,8 @@ export function Reservar({ titular, gestor, casaId, onCambiar }) {
                 <p className="mt-3 text-[15px] text-tinta-700">
                   {formas.length === 1 && formas[0] === 'transferencia'
                     ? usuario.calidad === 'jubilado'
-                      ? 'Como persona pensionada, paga por transferencia antes de llegar (Art. 21).'
-                      : 'Como funcionario/a de otro servicio público, paga por transferencia antes de llegar (Art. 21).'
+                      ? 'Por ser afiliado/a jubilado/a, paga por transferencia antes de llegar (Art. 21). Recibirá los datos de la cuenta por correo.'
+                      : 'Por ser funcionario/a de otro servicio público, paga por transferencia antes de llegar (Art. 21). Recibirá los datos de la cuenta por correo.'
                     : formas.length > 1
                       ? 'Con contrato a plazo fijo puede elegir descuento por planilla o transferencia.'
                       : 'Como funcionario/a de CONAF, paga con descuento por planilla.'}
@@ -379,7 +380,7 @@ export function Reservar({ titular, gestor, casaId, onCambiar }) {
                     <OpcionPago activa={pago === 'transferencia'} onClick={elegirTransferencia} titulo="Transferencia electrónica" detalle="Antes de llegar, a la cuenta corriente de CONAF.">
                       {pago === 'transferencia' && vioCuenta && (
                         <div onClick={(e) => e.stopPropagation()} className="mt-3 rounded-lg bg-white p-3 text-[15px] ring-1 ring-borde">
-                          <span className="text-[13px] text-tinta-500">Glosa de su transferencia</span>
+                          <span className="text-[13px] text-tinta-500">{asistida ? 'Glosa de la transferencia' : 'Glosa de su transferencia'}</span>
                           <span className="block font-semibold text-verde-800">{glosa}</span>
                           <button type="button" onClick={() => setCuadro(true)} className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-verde-700 hover:underline">
                             <Landmark className="size-4" aria-hidden /> Ver datos de la cuenta
@@ -392,6 +393,8 @@ export function Reservar({ titular, gestor, casaId, onCambiar }) {
                 {intento && !pago && <div className="mt-3"><Aviso tipo="error">Elija una forma de pago.</Aviso></div>}
               </Tarjeta>
 
+              {asistida && <Formalizacion valor={formal} onCambio={setFormal} calidad={usuario.calidad} errores={intento ? erroresFormal : {}} />}
+
               <Tarjeta className="p-5">
                 <h2 className="text-lg font-semibold">Antes de enviar</h2>
                 <ul className="mt-2 list-disc space-y-1.5 pl-5 text-[15px] text-tinta-700">
@@ -403,7 +406,7 @@ export function Reservar({ titular, gestor, casaId, onCambiar }) {
                     <li>Si las fechas siguen disponibles, la reserva queda <strong>confirmada al instante</strong> y {asistida ? 'se envían' : 'le enviamos'} el comprobante y el acta de entrega por correo.</li>
                   )}
                   <li>
-                    Si desiste <strong>hasta el {fechaCorta(limiteDesistir, true)}</strong> ({PARAMETROS.aviso_desistimiento_dias_habiles} días hábiles antes de la llegada) no tiene costo. Después, o si no se presenta, se paga la estadía completa ({pesos(total)}), salvo fuerza mayor acreditada.
+                    Si {asistida ? 'la persona desiste' : 'desiste'} <strong>hasta el {fechaCorta(limiteDesistir, true)}</strong> ({PARAMETROS.aviso_desistimiento_dias_habiles} días hábiles antes de la llegada) no tiene costo. Después, o si no se presenta, se paga la estadía completa ({pesos(total)}), salvo fuerza mayor acreditada.
                   </li>
                 </ul>
                 <details className="mt-3 rounded-lg bg-stone-50 px-4 py-3">
@@ -417,9 +420,7 @@ export function Reservar({ titular, gestor, casaId, onCambiar }) {
                 <label className="mt-4 flex cursor-pointer items-start gap-3">
                   <input type="checkbox" className="mt-0.5 size-5 accent-verde-700" checked={acepta} onChange={(e) => setAcepta(e.target.checked)} />
                   <span className="text-[15px]">
-                    {asistida
-                      ? `Declaro que ${usuario.nombre} me pidió esta reserva. Recibirá en ${correo} el comprobante, el acta de entrega y un enlace para aceptar el reglamento${pago === 'planilla' ? ' y autorizar el descuento por planilla' : ''}.`
-                      : 'Conozco y acepto el Reglamento General de Uso de Casas de Veraneo o Descanso.'}
+                    {declaracion({ asistida, sinIngreso, nombre: usuario.nombre, correo, planilla: pago === 'planilla' })}
                   </span>
                 </label>
                 {intento && !acepta && <div className="mt-3"><Aviso tipo="error">{asistida ? 'Debe declarar que la persona pidió la reserva.' : 'Debe aceptar el reglamento para confirmar la reserva.'}</Aviso></div>}
@@ -470,6 +471,20 @@ export function Reservar({ titular, gestor, casaId, onCambiar }) {
       {cuadro && <CuadroTransferencia monto={total} glosa={glosa} plazo="antes de su llegada" onCerrar={cerrarCuadro} />}
     </>
   )
+}
+
+function origenDatos(usuario, asistida) {
+  if (usuario.calidad === 'otro_servicio') return 'Datos que la persona entregó al encargado de Bienestar.'
+  if (asistida) return 'Datos de la nómina de CONAF y Bienestar.'
+  return 'Datos de la nómina de CONAF y Bienestar. Si hay un error, avise a su encargada regional.'
+}
+
+/** Lo que declara quien envía: la persona misma, o el encargado que registra a su pedido. */
+function declaracion({ asistida, sinIngreso, nombre, correo, planilla }) {
+  if (!asistida) return 'Conozco y acepto el Reglamento General de Uso de Casas de Veraneo o Descanso.'
+  if (sinIngreso)
+    return `Declaro que ${nombre} me pidió esta reserva y que le informé las condiciones de uso y el plazo para desistir. Recibirá en ${correo} los datos para transferir y, cuando se registre el pago, el comprobante y el acta de entrega.`
+  return `Declaro que ${nombre} me pidió esta reserva. Recibirá en ${correo} el comprobante, el acta de entrega y un enlace para aceptar el reglamento${planilla ? ' y autorizar el descuento por planilla' : ''}.`
 }
 
 function Dato({ t, v }) {

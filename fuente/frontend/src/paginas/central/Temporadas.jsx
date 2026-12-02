@@ -300,7 +300,7 @@ function DialogoAbrir({ temporada: t, onCerrar, onListo }) {
   return (
     <Dialogo titulo={`Habilitar la postulación · ${t.nombre}`} onCerrar={onCerrar}>
       <p className="mt-2 text-[15px] text-tinta-700">
-        La postulación quedará abierta desde hoy hasta el {fechaCorta(t.postulacion.hasta, true)}. Funcionarios/as de CONAF activos/as y jubilados/as verán la temporada en «Temporadas» y podrán postular a una casa y un turno. <ResumenCalendarios temporada={t} />
+        La postulación quedará abierta desde hoy hasta el {fechaCorta(t.postulacion.hasta, true)}. Los funcionarios/as de CONAF verán la temporada en «Temporadas» y podrán postular a una casa y un turno; a los afiliados/as jubilados/as los postula el encargado regional o Oficina Central. <ResumenCalendarios temporada={t} />
       </p>
       <p className="mt-2 text-[15px] text-tinta-700">Tendrán prioridad quienes no tuvieron casa en el último sorteo realizado (Art. 6 a).</p>
       {(vencida || error) && (

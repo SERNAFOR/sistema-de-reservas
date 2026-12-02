@@ -185,6 +185,35 @@ con el botón *Reservar para otra persona*.
    planilla, autorizar el descuento. Mientras no acepte, la reserva figura como pendiente
    de aceptación para la persona, la encargada y Oficina Central.
 
+### Rediseño: jubilados/as y otros servicios sin ingreso propio (02-12-2026)
+
+Plan aprobado por Álvaro Zegers el 02-12-2026 (`fuente/docs/PROMPT-rediseno-reserva-asistida.md`).
+Reemplaza, para esas dos calidades, lo dicho arriba sobre el enlace de aceptación.
+
+- **Ingreso**: solo el personal de CONAF y los encargados. Un RUT fuera de la nómina de personal
+  recibe el mismo mensaje genérico, que orienta a pedir la reserva al encargado regional. Se retira
+  el ingreso de demostración para RUT fuera de la nómina y el de «otro servicio público».
+- **Vía**: toda reserva asistida registra por qué vía se pidió (teléfono, correo, en persona u
+  otra, con detalle). **Respaldo** solo para jubilados/as y otros servicios: tipo (correo de la
+  persona o formulario firmado), referencia de al menos 5 caracteres y adjunto opcional
+  (parámetros `respaldo_tipos_aceptados` y `respaldo_adjunto_obligatorio`). Esas dos calidades no
+  reciben enlace de aceptación; el personal de CONAF asistido sí.
+- **Gestión posterior**: reenviar comprobante, acta o datos para transferir (al correo de contacto
+  de la reserva), desistir a nombre de la persona (con vía) y registrar el acta firmada recibida,
+  con historial. La encargada gestiona las reservas de casas de su región y las que ella ingresó;
+  Oficina Central, todas. El acta firmada la registra la encargada de la región de la casa u
+  Oficina Central.
+- **Sorteo**: la encargada y Oficina Central postulan, retiran y responden ofertas de la lista de
+  espera a nombre de un jubilado/a (con vía; postular pide además respaldo). El personal de CONAF
+  postula por su cuenta. Otros servicios no postulan; las vacantes respetan su anticipación de
+  15 días (parámetro `vacantes_otro_servicio_respetan_anticipacion`).
+- **Tableros**: pestaña «Ingresadas por mí» para encargada y Oficina Central, y panel «Reservas
+  asistidas» en el Dashboard (total, proporción, por calidad, por encargado y por vía; con región,
+  cuenta por la región de la casa).
+- Supuestos de la UIA, a confirmar: se puede desistir a nombre de cualquier reserva gestionable,
+  también del personal de CONAF; la encargada gestiona la postulación de cualquier jubilado/a del
+  país; la postulación asistida es solo para jubilados/as.
+
 ## Sorteo de temporada alta (paso 4, 20-10-2026)
 
 Aplica el Art. 6.
@@ -367,6 +396,9 @@ Todos los números están en `frontend/src/lib/reglas.js` (`PARAMETROS` y `ADICI
   plazo para transferir después del cual se liberan las fechas (hoy quedan apartadas
   hasta la llegada).
 - Qué pasa si la persona no acepta el reglamento de una reserva asistida antes de llegar (hoy solo queda pendiente).
+- Qué respaldo de la solicitud se acepta en la reserva asistida y si el adjunto es obligatorio.
+- Si jubilados/as reservados por un encargado conservan las noches liberadas por matrimonio (Art. 20).
+- Si las vacantes del sorteo respetan para otros servicios la anticipación de 15 días (hoy sí).
 - Si se acepta que el usuario/a responsable no viaje (la maqueta lo permite con persona a cargo).
 - Casilla oficial de correo de cada encargada regional (hoy solo Valparaíso tiene una
   persona en la nómina de prueba; el resto usa una casilla genérica ficticia).

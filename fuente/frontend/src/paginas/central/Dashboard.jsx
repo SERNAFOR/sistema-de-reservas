@@ -10,6 +10,7 @@ import { descargarCSV } from '../../lib/csv.js'
 import { BarrasHorizontales, Columnas, Indicador, Panel } from '../../componentes/graficos.jsx'
 import { Boton, claseFiltro } from '../../componentes/ui.jsx'
 import { nombreRegion } from '../encargada/comun.jsx'
+import { PanelAsistidas } from './PanelAsistidas.jsx'
 
 const MESES_CORTOS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
 const PAGO = { planilla: 'Descuento por planilla', transferencia: 'Transferencia' }
@@ -195,6 +196,7 @@ export function Dashboard() {
             />
           </div>
         </Panel>
+        <PanelAsistidas reservas={reservas} casas={casas} desde={p.desde} hasta={p.hasta} region={region} />
       </div>
 
       <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3">

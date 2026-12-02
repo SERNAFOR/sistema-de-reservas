@@ -16,6 +16,7 @@ const NAV = {
     { a: '/encargada', texto: 'Inicio', fin: true },
     { a: '/encargada/reservas', texto: 'Reservas' },
     { a: '/encargada/inventario', texto: 'Inventario' },
+    { a: '/gestion/ingresadas', texto: 'Ingresadas por mí' },
   ],
   central: [
     { a: '/central', texto: 'Inicio', fin: true },
@@ -23,6 +24,7 @@ const NAV = {
     { a: '/central/casas', texto: 'Casas y tarifas' },
     { a: '/central/sorteo', texto: 'Temporadas' },
     { a: '/central/dashboard', texto: 'Dashboard' },
+    { a: '/gestion/ingresadas', texto: 'Ingresadas por mí' },
   ],
   uia: [{ a: '/uia', texto: 'Mantenimiento' }],
 }

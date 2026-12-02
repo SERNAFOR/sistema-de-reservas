@@ -1,9 +1,10 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Dices, Download, ShieldCheck } from 'lucide-react'
 import { demanda, desistirReserva, listarCasas, obtenerReserva, postulaciones, realizarSorteo, sorteoVigente, turnosVacantes, useDatos, vencerOferta } from '../../datos/servicio.js'
 import { fechaCorta, fechaLarga, rangoFechas } from '../../lib/fechas.js'
 import { plural } from '../../lib/formato.js'
-import { CALIDADES } from '../../lib/reglas.js'
+import { CALIDADES, PARAMETROS } from '../../lib/reglas.js'
 import { HORAS_OFERTA, codigoTurno } from '../../lib/sorteo.js'
 import { Temporadas } from './Temporadas.jsx'
 import { descargarCSV } from '../../lib/csv.js'
@@ -344,6 +345,14 @@ function Espera({ lista }) {
                         <EstadoPostulacion estado="ofertada" />
                         <span className="basis-full pl-8 text-[13px] text-tinta-500">
                           Oferta enviada el {fechaHora(p.oferta.enviada_en)}; vence el {fechaHora(p.oferta.vence_en)}.{' '}
+                          {p.titular.calidad === 'jubilado' && (
+                            <>
+                              <Link to={`/gestion/postular?rut=${encodeURIComponent(p.titular.rut)}`} className="font-medium text-verde-700 hover:underline">
+                                Registrar su respuesta
+                              </Link>
+                              {' · '}
+                            </>
+                          )}
                           <button type="button" onClick={() => vencerOferta(p.codigo)} className="font-medium text-verde-700 hover:underline">
                             Simular plazo vencido
                           </button>
@@ -373,7 +382,7 @@ function Vacantes({ lista }) {
   return (
     <>
       <Aviso tipo="info">
-        Turnos sin postulantes. Quedaron abiertos a reserva directa en el buscador, con las reglas habituales: también los pueden tomar funcionarios de otros servicios públicos dentro de su plazo (Art. 9).
+        Turnos sin postulantes. Quedaron abiertos a reserva directa en el buscador, con las reglas habituales. Los funcionarios/as de otros servicios públicos los toman por medio del encargado, en «Reservar para otra persona»{PARAMETROS.vacantes_otro_servicio_respetan_anticipacion ? `, solo si el turno empieza dentro de sus ${PARAMETROS.anticipacion_maxima_otro_servicio_dias} días de anticipación (Art. 9)` : ', aunque empiecen más allá de sus 15 días de anticipación'}.
       </Aviso>
       <ul className="mt-3 divide-y divide-borde rounded-xl border border-borde bg-white">
         {porCasa.map(({ casa, turnos }) => (

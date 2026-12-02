@@ -109,6 +109,13 @@ Todas las decisiones de diseño, con su fecha y fuente, están en `fuente/docs/D
   la reserva asistida, el encargado registra la vía por la que la persona pidió la reserva o
   el desistimiento (aceptado). Detalle en `fuente/docs/PLAN-coipo_reserva_bienestar.md` y
   `fuente/docs/PROMPT-rediseno-reserva-asistida.md`.
+- 2026-12-02 · Rediseño de la reserva asistida aprobado por Álvaro Zegers con las
+  recomendaciones de la UIA: sin ingreso propio para jubilados/as y otros servicios; vía en toda
+  reserva asistida y respaldo para esas dos calidades; la encargada gestiona su región y lo que
+  ingresó; ambos encargados postulan por jubilados/as; el acta firmada la registra la encargada
+  de la región de la casa u Oficina Central; los reenvíos van al correo de contacto. Hecho en
+  cinco etapas (ingreso, reserva asistida, gestión posterior, sorteo, tableros), cada una
+  aprobada; manual y maqueta compilada regenerados. Detalle en `fuente/docs/DECISIONES.md`.
 
 ## Verificación de la maqueta
 

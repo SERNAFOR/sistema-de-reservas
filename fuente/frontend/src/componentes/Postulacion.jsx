@@ -35,7 +35,7 @@ export function EstadoPostulacion({ estado }) {
   return <span className={`inline-flex rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${e.clase}`}>{e.etiqueta}</span>
 }
 
-const fechaHora = (iso) => {
+export const fechaHora = (iso) => {
   const [d, h] = iso.split('T')
   return `${Number(d.slice(8, 10))}/${d.slice(5, 7)} a las ${h.slice(0, 5)}`
 }

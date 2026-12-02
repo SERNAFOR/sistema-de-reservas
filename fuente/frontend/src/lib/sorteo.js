@@ -11,7 +11,8 @@
  *
  * Decisiones de Bienestar/UIA (20-10-2026):
  * - Cada postulante indica una sola opción (casa y turno) y se adjudica un solo período.
- * - Postulan funcionarios/as de CONAF activos/as y jubilados/as. Otros servicios
+ * - Postulan funcionarios/as de CONAF activos/as y jubilados/as; desde el 02-12-2026 a los
+ *   jubilados/as los postula el encargado (no ingresan al sistema). Otros servicios
  *   públicos no postulan: solo toman vacantes después del sorteo (Art. 9).
  * - Prioridad para quien no fue adjudicado/a en la temporada alta anterior (Art. 6 a).
  * - Quien desistió sin aviso o no se presentó en la temporada alta anterior pierde

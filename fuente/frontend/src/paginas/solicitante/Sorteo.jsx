@@ -6,11 +6,14 @@ import { condicionSorteo, demanda, elegirSorteo, estadoTemporada, listarTemporad
 import { fechaCorta, fechaLarga, nombreMes, rangoFechas } from '../../lib/fechas.js'
 import { pesos, plural } from '../../lib/formato.js'
 import { PARAMETROS, TRAMOS, formasDePago, tarifaPara, tramoDe } from '../../lib/reglas.js'
-import { HORAS_OFERTA, codigoTurno, inicioTemporada, nochesTurno, nombreDia, puedePostular } from '../../lib/sorteo.js'
+import { HORAS_OFERTA, codigoTurno, inicioTemporada, nochesTurno, nombreDia } from '../../lib/sorteo.js'
 import { rutaFoto } from '../../componentes/fotos.js'
 import { ResumenCalendarios, TarjetaPostulacion, salidaTurno } from '../../componentes/Postulacion.jsx'
 import { Aviso, Boton, Campo, Tarjeta, claseEntrada } from '../../componentes/ui.jsx'
 import { useSesion } from '../../componentes/Perfil.jsx'
+import { postularAPedido } from '../../datos/asistida.js'
+import { FORMALIZACION_VACIA, erroresFormalizacion } from '../../lib/asistida.js'
+import { Formalizacion } from '../gestion/Formalizacion.jsx'
 
 const nombreRegion = (c) => REGIONES.find((r) => r.codigo === c)?.nombre ?? ''
 
@@ -56,11 +59,6 @@ export function Sorteo() {
             <h2 className="mb-3 text-lg font-semibold">Su postulación</h2>
             <TarjetaPostulacion postulacion={mia} sorteo={s} onReserva={(c) => navegar(`/reserva/${c}?nueva=1`)} />
           </>
-        ) : !puedePostular(usuario) ? (
-          <Aviso tipo="info">
-            Los funcionarios de otros servicios públicos no postulan al sorteo. Después del sorteo, los turnos que queden vacantes se pueden reservar directo, con hasta{' '}
-            {PARAMETROS.anticipacion_maxima_otro_servicio_dias} días de anticipación (Art. 9).
-          </Aviso>
         ) : condicion.pierde_posibilidad ? (
           <Aviso tipo="error">
             No puede participar en este sorteo: en {condicion.anterior?.toLowerCase()} desistió sin aviso o no se presentó (Art. 10 d). Después del sorteo podrá reservar los turnos que queden vacantes.
@@ -109,7 +107,8 @@ function Exito({ codigo, postulacion }) {
   )
 }
 
-function Formulario({ sorteo: s, usuario, condicion, onListo }) {
+/** Postulación propia o, con `gestor`, la que el encargado registra a nombre de un jubilado/a. */
+export function Formulario({ sorteo: s, usuario, condicion, onListo, gestor }) {
   const casas = listarCasas()
   const [region, setRegion] = useState('')
   const [casaId, setCasaId] = useState('')
@@ -120,7 +119,8 @@ function Formulario({ sorteo: s, usuario, condicion, onListo }) {
   const [autoriza, setAutoriza] = useState(false)
   const [correo, setCorreo] = useState(usuario.correo)
   const [telefono, setTelefono] = useState(usuario.telefono ?? '')
-  const [editarContacto, setEditarContacto] = useState(false)
+  const [editarContacto, setEditarContacto] = useState(Boolean(gestor))
+  const [formal, setFormal] = useState(FORMALIZACION_VACIA)
   const [acepta, setAcepta] = useState(false)
   const [intento, setIntento] = useState(false)
   const [error, setError] = useState(null)
@@ -142,21 +142,24 @@ function Formulario({ sorteo: s, usuario, condicion, onListo }) {
     personas: casa && (personas < 1 || personas > casa.capacidad) && `La casa admite hasta ${casa.capacidad} personas.`,
     pago: !pago ? 'Elija una forma de pago.' : pago === 'planilla' && !autoriza ? 'Debe autorizar el descuento si se adjudica el turno.' : null,
     contacto: !/^\S+@\S+\.\S+$/.test(correo) ? 'Escriba un correo válido.' : telefono.replace(/\D/g, '').length < 8 ? 'Escriba un teléfono de contacto.' : null,
-    acepta: !acepta && 'Debe aceptar el reglamento.',
+    acepta: !acepta && (gestor ? 'Debe declarar que la persona pidió postular.' : 'Debe aceptar el reglamento.'),
   }
+  const erroresFormal = gestor ? erroresFormalizacion(formal, usuario.calidad) : {}
+  if (Object.values(erroresFormal).some(Boolean)) errores.formal = true
   const valido = !Object.values(errores).some(Boolean)
 
   function enviar() {
     setIntento(true)
     if (!valido) return
-    const r = postular({
+    const datos = {
       usuario,
       casa_id: casa.id,
       turno,
       personas,
       forma_pago: pago === 'planilla' ? { tipo: 'planilla', autorizacion: true } : { tipo: 'transferencia', anticipado: true },
       contacto: { correo, telefono },
-    })
+    }
+    const r = gestor ? postularAPedido(datos, formal, gestor) : postular(datos)
     if (r.error) setError(r.error)
     else {
       window.scrollTo({ top: 0 })
@@ -170,16 +173,11 @@ function Formulario({ sorteo: s, usuario, condicion, onListo }) {
     <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
       <div className="min-w-0 space-y-5">
         <Aviso tipo={condicion.prioridad ? 'info' : 'alerta'}>
-          Postulación abierta hasta el <strong>{fechaLarga(s.postulacion.hasta)}</strong>.{' '}
-          {!condicion.anterior
-            ? 'Todas las personas postulan con prioridad: no hay un sorteo anterior realizado (Art. 6 a).'
-            : condicion.prioridad
-              ? `Usted tiene prioridad: no tuvo casa en ${condicion.anterior.toLowerCase()}.`
-              : `Usted participa sin prioridad porque tuvo casa en ${condicion.anterior.toLowerCase()} (Art. 6 a).`}
+          Postulación abierta hasta el <strong>{fechaLarga(s.postulacion.hasta)}</strong>. {textoPrioridad(condicion, Boolean(gestor))}
         </Aviso>
 
         <p className="text-[15px] text-tinta-700">
-          Postula como <strong>{usuario.nombre}</strong> · RUT {usuario.rut} · {nombreRegion(usuario.region)}. Estos datos salen de la nómina: no tiene que escribirlos.
+          {gestor ? 'Postula a nombre de' : 'Postula como'} <strong>{usuario.nombre}</strong> · RUT {usuario.rut} · {nombreRegion(usuario.region)}. Estos datos salen de la nómina{gestor ? '.' : ': no tiene que escribirlos.'}
         </p>
 
         <Tarjeta className="p-5">
@@ -324,11 +322,17 @@ function Formulario({ sorteo: s, usuario, condicion, onListo }) {
           {err('pago')}
         </Tarjeta>
 
+        {gestor && <Formalizacion valor={formal} onCambio={setFormal} calidad={usuario.calidad} titulo="Cómo le pidió postular" errores={intento ? erroresFormal : {}} />}
+
         <Tarjeta className="p-5">
           <label className="flex cursor-pointer items-start gap-3">
             <input type="checkbox" className="mt-0.5 size-5 accent-verde-700" checked={acepta} onChange={(e) => setAcepta(e.target.checked)} />
             <span className="text-[15px]">
-              Conozco y acepto el Reglamento General de Uso de Casas de Veraneo o Descanso. Entiendo que la casa es para mí y mi familia directa, que si me adjudico el turno puedo desistir sin costo hasta {PARAMETROS.aviso_desistimiento_dias_habiles} días hábiles antes de la llegada y que después pago la estadía completa; y que si desisto fuera de plazo o no me presento, pierdo la posibilidad en el sorteo de la temporada alta siguiente (Art. 10 d).
+              {gestor ? (
+                `Declaro que ${usuario.nombre} me pidió postular y que le informé que, si se adjudica el turno, puede desistir sin costo hasta ${PARAMETROS.aviso_desistimiento_dias_habiles} días hábiles antes de la llegada y después paga la estadía completa; y que si desiste fuera de plazo o no se presenta, pierde la posibilidad en el sorteo siguiente (Art. 10 d). Recibirá en ${correo} el comprobante de postulación y el resultado.`
+              ) : (
+                <>Conozco y acepto el Reglamento General de Uso de Casas de Veraneo o Descanso. Entiendo que la casa es para mí y mi familia directa, que si me adjudico el turno puedo desistir sin costo hasta {PARAMETROS.aviso_desistimiento_dias_habiles} días hábiles antes de la llegada y que después pago la estadía completa; y que si desisto fuera de plazo o no me presento, pierdo la posibilidad en el sorteo de la temporada alta siguiente (Art. 10 d).</>
+              )}
             </span>
           </label>
           {err('acepta')}
@@ -374,13 +378,20 @@ function Formulario({ sorteo: s, usuario, condicion, onListo }) {
               </p>
             )}
             <p className="mt-3 text-[13px] text-tinta-500">
-              ¿Prefiere otra fecha fuera de temporada alta? <Link to="/" className="font-medium text-verde-700 hover:underline">Reserve directo</Link>.
+              ¿Prefiere otra fecha fuera de temporada alta? <Link to={gestor ? '/gestion/reservar' : '/'} className="font-medium text-verde-700 hover:underline">Reserve directo</Link>.
             </p>
           </div>
         </Tarjeta>
       </aside>
     </div>
   )
+}
+
+function textoPrioridad(condicion, asistida) {
+  if (!condicion.anterior) return 'Todas las personas postulan con prioridad: no hay un sorteo anterior realizado (Art. 6 a).'
+  const anterior = condicion.anterior.toLowerCase()
+  if (condicion.prioridad) return asistida ? `Tiene prioridad: no tuvo casa en ${anterior}.` : `Usted tiene prioridad: no tuvo casa en ${anterior}.`
+  return asistida ? `Participa sin prioridad porque tuvo casa en ${anterior} (Art. 6 a).` : `Usted participa sin prioridad porque tuvo casa en ${anterior} (Art. 6 a).`
 }
 
 function Opcion({ activa, onClick, titulo, detalle, children }) {

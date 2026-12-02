@@ -1,12 +1,12 @@
 import { createContext, useContext, useMemo, useState } from 'react'
 import { porId } from '../datos/usuarios.js'
+import { CALIDADES_CON_INGRESO } from '../lib/ingreso.js'
 
-const CLAVE = 'reserva_veraneo_sesion_v2'
+const CLAVE = 'reserva_veraneo_sesion_v3'
 const Contexto = createContext(null)
 
 /**
- * Sesión de la maqueta. Guarda quién ingresó: una persona de la nómina (por su
- * id) o un funcionario de otro servicio (con los datos que declaró).
+ * Sesión de la maqueta. Guarda quién ingresó: una persona de la nómina, por su id.
  * En producción la sesión la emite el backend tras validar el código.
  */
 function leer() {
@@ -19,35 +19,11 @@ function leer() {
 
 function resolver(s) {
   if (!s) return null
-  if (s.demo) {
-    // Solo maqueta: RUT válido que no está en la nómina de prueba.
-    return {
-      ...s.demo,
-      id: 'demo-' + s.demo.rut,
-      calidad: 'afiliado',
-      plazo_fijo: false,
-      perfil: 'solicitante',
-      rol: 'Funcionario/a (persona de demostración)',
-      unidad: 'Oficina Central',
-      region: '13',
-      grupo_familiar: [],
-      demostracion: true,
-    }
-  }
-  if (s.externo) {
-    return {
-      ...s.externo,
-      id: 'ext-' + s.externo.rut,
-      calidad: 'otro_servicio',
-      plazo_fijo: false,
-      perfil: 'solicitante',
-      rol: 'Funcionario/a de ' + s.externo.institucion,
-      unidad: s.externo.institucion,
-      region: s.externo.region ?? '',
-      grupo_familiar: [],
-    }
-  }
-  return porId(s.id)
+  const persona = porId(s.id)
+  // Una sesión guardada antes del 02-12-2026 (jubilado/a, otro servicio o persona de
+  // demostración) no conserva el acceso: hoy esas personas no ingresan (lib/ingreso.js).
+  if (!persona || (persona.perfil === 'solicitante' && !CALIDADES_CON_INGRESO.includes(persona.calidad))) return null
+  return persona
 }
 
 export function ProveedorSesion({ children }) {

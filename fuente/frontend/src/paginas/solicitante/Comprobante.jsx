@@ -11,6 +11,8 @@ import { PARAMETROS, estadoReserva, glosaTransferencia, noches } from '../../lib
 import { Aviso, Boton, Estado, Tarjeta } from '../../componentes/ui.jsx'
 import { enVisor } from '../../lib/guardar.js'
 import { DatosCuenta } from '../../componentes/Transferencia.jsx'
+import { textoRespaldo, textoVia } from '../../lib/asistida.js'
+import { AccionesGestion, Historial } from '../gestion/GestionReserva.jsx'
 
 const PAGO = {
   planilla: (f) => `Descuento por planilla en ${plural(f.cuotas, 'cuota', 'cuotas')}${f.desde_mes ? ` desde ${nombreMes(f.desde_mes + '-01')}` : ''}`,
@@ -53,7 +55,7 @@ export function Comprobante() {
           <h1 className="mt-3 text-2xl font-bold">{gestion ? `Reserva confirmada a nombre de ${r.titular.nombre}` : '¡Reserva confirmada!'}</h1>
           <p className="mx-auto mt-1 max-w-md text-[15px] text-tinta-500">
             {gestion
-              ? `Enviamos a ${r.contacto?.correo} el comprobante${r.actas?.length ? ', el acta de entrega' : ''} y un enlace para aceptar el reglamento${planilla ? ' y autorizar el descuento' : ''}. Avísele que lo revise.`
+              ? `Enviamos a ${r.contacto?.correo} el comprobante${r.actas?.length ? ' y el acta de entrega' : ''}${r.aceptacion_pendiente ? `, con un enlace para aceptar el reglamento${planilla ? ' y autorizar el descuento' : ''}` : ''}. Avísele que lo revise.`
               : `Le enviamos el comprobante${r.actas?.length ? ' y el acta de entrega' : ''} a ${r.contacto?.correo ?? 'su correo'}.`}
             {r.forma_pago.anticipado ? (gestion ? ' Debe pagar por transferencia antes de llegar.' : ' Recuerde pagar antes de llegar.') : ''}
           </p>
@@ -95,7 +97,14 @@ export function Comprobante() {
           <Dato t="Llegada" v={fechaLarga(r.entrada)} d={`Desde las ${PARAMETROS.hora_ingreso}`} />
           <Dato t="Salida" v={fechaLarga(r.salida)} d={`Hasta las ${PARAMETROS.hora_salida}`} />
           {r.ocupantes.length > 0 && <Dato t="Personas" v={plural(r.ocupantes.length, 'persona', 'personas')} d={r.ocupantes.map((o) => o.nombre).join(', ')} />}
-          {r.registrada_por && <Dato t="Registrada por" v={r.registrada_por.nombre} d={`${r.registrada_por.perfil === 'central' ? 'Oficina Central' : 'Encargada regional'}, a pedido de ${r.titular.nombre}`} />}
+          {r.registrada_por && (
+            <Dato
+              t="Registrada por"
+              v={r.registrada_por.nombre}
+              d={`${r.registrada_por.perfil === 'central' ? 'Oficina Central' : 'Encargada regional'}, a pedido de ${r.titular.nombre}${r.ingreso ? ` · vía: ${textoVia(r.ingreso).toLowerCase()}` : ''}`}
+            />
+          )}
+          {gestion && r.ingreso?.respaldo && <Dato t="Respaldo de la solicitud" v={textoRespaldo(r.ingreso.respaldo)} />}
           {r.titular_viaja === false && <Dato t="A cargo en la casa" v={r.a_cargo} d={`${r.titular.nombre} no viaja y sigue siendo el usuario/a responsable`} />}
           {r.perro_asistencia && <Dato t="Perro de asistencia" v="Sí (Ley 20.422)" d={r.perro_asistencia.credencial ? 'Credencial y certificado sanitario adjuntos' : undefined} />}
           <Dato
@@ -128,6 +137,13 @@ export function Comprobante() {
           </p>
         )}
       </Tarjeta>
+
+      {gestion && (
+        <Tarjeta className="no-imprimir mt-6 p-6">
+          <Historial reserva={r} />
+          <AccionesGestion key={r.codigo} reserva={r} gestor={usuario} />
+        </Tarjeta>
+      )}
 
       {['confirmada', 'en_curso'].includes(estado) && r.actas?.length > 0 && (
         <>

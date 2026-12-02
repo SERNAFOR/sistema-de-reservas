@@ -170,7 +170,7 @@ export function Casa() {
             </Boton>
             {(!entrada || !salida) && <p className="mt-2 text-center text-[13px] text-tinta-500">Marque la llegada y la salida en el calendario.</p>}
           </Tarjeta>
-          {['afiliado', 'jubilado'].includes(usuario.calidad) && (
+          {usuario.calidad === 'afiliado' && (
             <p className="mt-3 px-1 text-[13px] leading-snug text-tinta-500">
               ¿Se casó o firmó un acuerdo de unión civil en el último año? Tiene {PARAMETROS.noches_beneficio_matrimonio} noches liberadas, una sola vez, entre marzo y diciembre (Art. 20). Solicítelas a su encargada regional con el certificado del Registro Civil.
             </p>

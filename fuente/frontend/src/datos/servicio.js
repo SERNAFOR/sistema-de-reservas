@@ -32,9 +32,11 @@ import { inventarioInicial } from './inventarios.js'
 import { NOMINA } from './usuarios.js'
 import { diasEntre, hoyISO, mesDe, primerDiaMes, sumarDias, sumarMeses } from '../lib/fechas.js'
 import { ADICIONAL_TARIFA, PARAMETROS, TEMPORADAS_ALTAS, cargoDesistimiento, formasDePago, glosaTransferencia, noches, porConfirmar, tarifaPara, tarifaTramo, temporadaAltaDe, tramoDe } from '../lib/reglas.js'
+import { pideAceptacion } from '../lib/asistida.js'
+import { conIngresoSemilla, ingresoSemilla } from './semillasAsistida.js'
 import { HORAS_OFERTA, calendarioTemporada, inicioTemporada, nochesTurno, puedePostular, sortear, turnosDe } from '../lib/sorteo.js'
 
-const CLAVE = 'reserva_veraneo_v14'
+const CLAVE = 'reserva_veraneo_v15'
 const ADICIONAL_BASE = { ...ADICIONAL_TARIFA }
 
 const ahora = () => new Date().toISOString().slice(0, 19)
@@ -108,7 +110,7 @@ function nuevaReserva(codigo, casaId, entrada, nochesN, titular, extra = {}) {
   const personas = Math.min(casa.capacidad, 2 + (codigo.charCodeAt(codigo.length - 1) % 4))
   const tarifa = tarifaSegun(casa, titular)
   const anticipado = ['jubilado', 'otro_servicio'].includes(titular.calidad)
-  return {
+  return conIngresoSemilla({
     codigo,
     titular_id: titular.id ?? null,
     titular,
@@ -127,7 +129,7 @@ function nuevaReserva(codigo, casaId, entrada, nochesN, titular, extra = {}) {
     creada_en: sumarDias(entrada, -21) + 'T10:15:00',
     notificaciones: [],
     ...extra,
-  }
+  }, casa.region)
 }
 
 /** Cabañas 02 y 10 de P.N. Puyehue: calendario propio de sábado a viernes (Memo 6188/2026). */
@@ -306,6 +308,11 @@ function semillaSorteo(hoy, personas, reservas, hernan, temporada) {
       creada_en: sumarDias(desde, dia) + `T${String(8 + Math.floor(azar() * 12)).padStart(2, '0')}:${String(Math.floor(azar() * 60)).padStart(2, '0')}:00`,
       notificaciones: [{ tipo: 'postulacion', en: sumarDias(desde, dia) + 'T12:00:00', detalle: 'Comprobante de postulación' }],
     })
+    if (titular.calidad === 'jubilado') {
+      const p = s.postulaciones.at(-1)
+      p.ingreso = ingresoSemilla(titular.region, p.creada_en, 'jubilado')
+      p.registrada_por = p.ingreso.por
+    }
   }
   const usados = new Set()
   const dias = Math.max(1, diasEntre(desde, hoy))
@@ -316,7 +323,7 @@ function semillaSorteo(hoy, personas, reservas, hernan, temporada) {
     const casaId = elegir(casas, (c) => c.peso).id
     agregar(p, casaId, elegir(turnosDe(s.temporada, casaId), pesoTurno).entrada, Math.floor(azar() * dias))
   }
-  // Hernán (jubilado de demostración) ya postuló.
+  // A Hernán (jubilado de demostración) ya lo postuló un encargado.
   agregar(hernan, 15, turnosDe(s.temporada, 15)[4].entrada, dias - 1)
   s.postulaciones.sort((a, b) => (a.creada_en < b.creada_en ? -1 : 1))
   return s
@@ -365,6 +372,16 @@ function guardar() {
   version++
   oyentes.forEach((f) => f())
 }
+
+/**
+ * Para los módulos hermanos de datos/ (asistida.js): la reserva guardada, para modificarla, y el
+ * guardado que avisa a las pantallas. Fuera de datos/ no se usan.
+ */
+export const reservaGuardada = (codigo) => estado.reservas.find((x) => x.codigo === codigo)
+export const reservasGuardadas = () => estado.reservas
+export const guardarCambios = () => guardar()
+export const marcaDeTiempo = () => ahora()
+export const postulacionGuardada = (codigo) => buscarPostulacion(codigo).p ?? null
 
 /** Las tarifas diferenciadas vigentes se aplican a las reglas de cálculo. */
 function aplicarAdicionales() {
@@ -481,10 +498,13 @@ export const obtenerReserva = (codigo) => conCasa(estado.reservas.find((r) => r.
  * disponibilidad la hace el backend dentro de una transacción, para que dos
  * personas no tomen las mismas fechas a la vez.
  */
-export function crearReserva({ usuario, casa, entrada, salida, tarifa_noche, ocupantes, contacto, perro_asistencia, forma_pago, titular_viaja = true, a_cargo, registrada_por, aceptacion_pendiente }) {
+export function crearReserva({ usuario, casa, entrada, salida, tarifa_noche, ocupantes, contacto, perro_asistencia, forma_pago, titular_viaja = true, a_cargo, ingreso }) {
   const choca = ocupacionesDe(casa.id).some((o) => entrada < o.salida && o.entrada < salida)
   if (choca) return null
   const codigo = nuevoCodigo()
+  // Reserva asistida: el personal de CONAF acepta el reglamento por correo; jubilados/as y otros
+  // servicios no ingresan al sistema y no reciben ese enlace (rediseño 02-12-2026).
+  const aceptacion = Boolean(ingreso) && pideAceptacion(usuario.calidad)
   const r = {
     codigo,
     titular_id: usuario.id,
@@ -500,8 +520,8 @@ export function crearReserva({ usuario, casa, entrada, salida, tarifa_noche, ocu
     a_cargo: a_cargo ?? usuario.nombre,
     perro_asistencia,
     forma_pago,
-    acepta_reglamento: !aceptacion_pendiente,
-    ...(registrada_por && { registrada_por, aceptacion_pendiente: true }),
+    acepta_reglamento: ingreso && !aceptacion ? null : !aceptacion, // null: la persona no ingresa; respalda el encargado
+    ...(ingreso && { ingreso, registrada_por: ingreso.por, aceptacion_pendiente: aceptacion }),
     estado: 'confirmada',
     creada_en: ahora(),
     confirmada_por: AUTOMATICA,
@@ -509,11 +529,11 @@ export function crearReserva({ usuario, casa, entrada, salida, tarifa_noche, ocu
     notificaciones: [],
   }
   notificarCreacion(r)
-  if (registrada_por)
+  if (aceptacion)
     r.notificaciones.push({
       tipo: 'aceptacion',
       en: ahora(),
-      detalle: `Enlace para aceptar el reglamento${forma_pago.tipo === 'planilla' ? ' y autorizar el descuento' : ''} (reserva registrada por ${registrada_por.nombre})`,
+      detalle: `Enlace para aceptar el reglamento${forma_pago.tipo === 'planilla' ? ' y autorizar el descuento' : ''} (reserva registrada por ${ingreso.por.nombre})`,
     })
   if (!porConfirmar(r)) enviarInventario(r)
   estado.reservas.push(r)
@@ -850,7 +870,8 @@ function reservaDesdePostulacion(p, via) {
     contacto: p.contacto,
     perro_asistencia: false,
     forma_pago: p.forma_pago.tipo === 'transferencia' ? { ...p.forma_pago, glosa: glosaTransferencia(casa, codigo) } : p.forma_pago,
-    acepta_reglamento: true,
+    acepta_reglamento: p.ingreso ? null : true,
+    ...(p.ingreso && { ingreso: p.ingreso, registrada_por: p.ingreso.por, aceptacion_pendiente: false }),
     estado: 'confirmada',
     origen: 'sorteo',
     postulacion: p.codigo,

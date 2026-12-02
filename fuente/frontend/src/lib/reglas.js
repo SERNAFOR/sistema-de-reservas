@@ -26,6 +26,10 @@ export const PARAMETROS = {
   hora_salida: '12:00', // Art. 12
   plazo_observaciones_horas: 12, // Art. 13
   noches_beneficio_matrimonio: 3, // Art. 20
+  // Reserva asistida de jubilados/as y otros servicios (rediseño 02-12-2026): pendientes de Bienestar.
+  respaldo_tipos_aceptados: ['correo', 'formulario'], // qué respaldo de la solicitud se acepta
+  respaldo_adjunto_obligatorio: false, // si el encargado debe adjuntar el archivo del respaldo
+  vacantes_otro_servicio_respetan_anticipacion: true, // Art. 9 también para los turnos vacantes del sorteo
 }
 
 /**
@@ -145,11 +149,17 @@ const SIN_LIBERAR = new Set()
 /** Estado de una noche para el calendario. */
 export function estadoNoche(iso, noDisponibles, hoy = hoyISO(), calidad, liberadas = SIN_LIBERAR) {
   if (iso <= hoy) return 'pasado'
-  if (iso > limiteReserva(hoy, calidad)) return 'fuera_plazo'
+  if (iso > limiteReserva(hoy, calidad) && !vacanteSinPlazo(iso, calidad, liberadas)) return 'fuera_plazo'
   if (temporadaAltaDe(iso) && !liberadas.has(iso)) return 'temporada_alta'
   if (noDisponibles.has(iso)) return 'ocupado'
   return 'disponible'
 }
+
+/**
+ * Turno vacante tras el sorteo que un otro servicio toma fuera de sus 15 días: solo si Bienestar
+ * decide que las vacantes no respetan esa anticipación (parámetro, hoy no: rediseño 02-12-2026).
+ */
+const vacanteSinPlazo = (iso, calidad, liberadas) => calidad === 'otro_servicio' && !PARAMETROS.vacantes_otro_servicio_respetan_anticipacion && liberadas.has(iso)
 
 const vigente = (r, hoy) => !['desistida', 'anulada'].includes(r.estado) && r.salida > hoy
 
@@ -163,7 +173,9 @@ export function validarFechas({ entrada, salida, noDisponibles, reservasUsuario 
   if (salida <= entrada) return ['La salida debe ser posterior a la llegada.']
   if (entrada <= hoy) errores.push('La llegada debe ser a partir de mañana.')
   const limite = limiteReserva(hoy, calidad)
-  if (entrada > limite)
+  let todasVacantes = true
+  for (let n = entrada; n < salida; n = sumarDias(n, 1)) todasVacantes &&= vacanteSinPlazo(n, calidad, liberadas)
+  if (entrada > limite && !todasVacantes)
     errores.push(
       calidad === 'otro_servicio'
         ? `Los funcionarios de otros servicios públicos reservan con hasta ${PARAMETROS.anticipacion_maxima_otro_servicio_dias} días de anticipación, sobre cupos que no ocupa el personal de CONAF (Art. 9). Llegada hasta el ${fechaCorta(limite, true)}.`

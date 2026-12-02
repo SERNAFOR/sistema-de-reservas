@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { HeartHandshake, Search, UserCheck } from 'lucide-react'
 import { REGIONES } from '../../datos/casas.js'
+import { EXTERNO_DEMO } from '../../datos/usuarios.js'
 import { buscarPersona, listarCasas, useDatos } from '../../datos/servicio.js'
 import { formatearRut, rutValido } from '../../lib/formato.js'
 import { CALIDADES, PARAMETROS } from '../../lib/reglas.js'
@@ -19,12 +20,17 @@ export function BannerReservaAsistida() {
         <HeartHandshake className="mt-0.5 size-6 shrink-0 text-verde-700" aria-hidden />
         <div>
           <p className="font-semibold text-verde-800">¿Alguien le pidió una reserva?</p>
-          <p className="text-[15px] text-verde-800">Regístrela a su nombre, en cualquier casa del país. La persona recibe el comprobante y confirma el reglamento por correo.</p>
+          <p className="text-[15px] text-verde-800">Regístrela a su nombre, en cualquier casa del país. Los afiliados/as jubilados/as y los funcionarios/as de otros servicios públicos solo pueden reservar por esta vía.</p>
         </div>
       </div>
-      <Link to="/gestion/reservar" className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg bg-verde-700 px-4 text-[15px] font-semibold text-white hover:bg-verde-800">
-        Reservar para otra persona
-      </Link>
+      <div className="flex shrink-0 flex-col gap-2 sm:items-end">
+        <Link to="/gestion/reservar" className="inline-flex min-h-11 items-center justify-center rounded-lg bg-verde-700 px-4 text-[15px] font-semibold text-white hover:bg-verde-800">
+          Reservar para otra persona
+        </Link>
+        <Link to="/gestion/postular" className="inline-flex min-h-11 items-center justify-center rounded-lg px-2 text-[15px] font-medium text-verde-800 hover:underline">
+          Postular al sorteo por un jubilado/a
+        </Link>
+      </div>
     </div>
   )
 }
@@ -50,7 +56,7 @@ export function ReservaAsistida() {
       </Link>
       <h1 className="mt-3 text-2xl font-bold">Reservar para otra persona</h1>
       <p className="mt-1 text-[15px] text-tinta-500">
-        Para quienes le piden ayuda con la reserva. Rigen las mismas reglas: disponibilidad, anticipación, una reserva por mes y temporada alta por sorteo. Queda registrado que usted la hizo.
+        Para quienes le piden ayuda con la reserva y la única vía para afiliados/as jubilados/as y funcionarios/as de otros servicios públicos, que no ingresan al sistema. Rigen las mismas reglas: disponibilidad, anticipación, una reserva por mes y temporada alta por sorteo. Queda registrado que usted la hizo, por qué vía se la pidieron y con qué respaldo.
       </p>
 
       <div className="mt-6 space-y-5">
@@ -173,6 +179,9 @@ function Persona({ persona, onPersona }) {
             {campo('correo', 'Correo', { type: 'email' })}
             {campo('telefono', 'Teléfono', { type: 'tel' })}
           </div>
+          <button type="button" onClick={() => setExt({ ...EXTERNO_DEMO, region: '13' })} className="mt-3 text-[13px] font-medium text-verde-700 hover:underline">
+            Maqueta: completar con datos de prueba ({EXTERNO_DEMO.nombre})
+          </button>
           <Boton
             className="mt-4"
             onClick={() => {

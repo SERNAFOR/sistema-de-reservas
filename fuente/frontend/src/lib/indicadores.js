@@ -118,3 +118,27 @@ export function calcularIndicadores({ reservas, casas, desde, hasta, region }) {
     porMes,
   }
 }
+
+/**
+ * Reservas asistidas (rediseño 02-12-2026): las que ingresó un encargado regional u Oficina
+ * Central a pedido de la persona, contadas por la fecha de ingreso dentro del período y en
+ * cualquier estado (miden el trabajo de Bienestar, no la ocupación).
+ */
+export function indicadoresAsistidas({ reservas, casas, desde, hasta, region }) {
+  const regionDe = new Map(casas.map((c) => [c.id, c.region]))
+  const delPeriodo = reservas.filter((r) => r.creada_en >= desde && r.creada_en < hasta && (!region || regionDe.get(r.casa_id) === region))
+  const asistidas = delPeriodo.filter((r) => r.ingreso)
+  const contar = (clave) =>
+    Object.entries(agrupar(asistidas, clave))
+      .map(([k, xs]) => ({ clave: k, reservas: xs.length }))
+      .sort((a, b) => b.reservas - a.reservas)
+  return {
+    total: asistidas.length,
+    proporcion: delPeriodo.length ? asistidas.length / delPeriodo.length : 0,
+    porCalidad: contar((r) => r.titular.calidad),
+    porEncargado: Object.entries(agrupar(asistidas, (r) => r.ingreso.por.nombre))
+      .map(([nombre, xs]) => ({ nombre, perfil: xs[0].ingreso.por.perfil, region: xs[0].ingreso.por.region, reservas: xs.length }))
+      .sort((a, b) => b.reservas - a.reservas),
+    porVia: contar((r) => r.ingreso.via),
+  }
+}

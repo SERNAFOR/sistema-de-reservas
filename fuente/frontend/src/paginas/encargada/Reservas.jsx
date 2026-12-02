@@ -1,21 +1,16 @@
 import { useState } from 'react'
-import { FileDown, Search } from 'lucide-react'
+import { Search } from 'lucide-react'
 import { listarCasas, reservasRegion, useDatos } from '../../datos/servicio.js'
-import { fechaCorta, rangoFechas } from '../../lib/fechas.js'
+import { rangoFechas } from '../../lib/fechas.js'
 import { pesos, plural } from '../../lib/formato.js'
 import { CALIDADES, ESTADOS, PARENTESCOS, estadoReserva } from '../../lib/reglas.js'
 import { Boton, Estado, Tarjeta, claseEntrada } from '../../componentes/ui.jsx'
 import { useSesion } from '../../componentes/Perfil.jsx'
-import { Dialogo, antiguedad } from './comun.jsx'
+import { Dialogo } from './comun.jsx'
+import { AccionesGestion, Historial } from '../gestion/GestionReserva.jsx'
 
 const FILTROS = ['todas', 'por_confirmar', 'confirmada', 'en_curso', 'finalizada', 'desistida', 'anulada']
 const PAGO = { planilla: 'Planilla', transferencia: 'Transferencia' }
-const NOTIF = { confirmacion: 'el comprobante de reserva', pago: 'el registro del pago', anulacion: 'aviso de anulación por Bienestar', devolucion: 'aviso de devolución' }
-
-async function descargar(reserva, numero) {
-  const { descargarActa } = await import('../../lib/acta.js')
-  await descargarActa(reserva, reserva.actas.find((a) => a.numero === numero))
-}
 
 export function ReservasEncargada() {
   useDatos()
@@ -136,11 +131,7 @@ export function ReservasEncargada() {
               </li>
             ))}
           </ul>
-          {detalle.registrada_por && (
-            <p className="mt-2 text-[15px]">
-              Registrada por {detalle.registrada_por.nombre} a pedido de la persona.{detalle.aceptacion_pendiente ? ' Falta que acepte el reglamento por correo.' : ' La persona ya aceptó el reglamento.'}
-            </p>
-          )}
+          {detalle.aceptacion_pendiente && <p className="mt-2 text-[15px] text-alerta-700">Falta que la persona acepte el reglamento con el enlace que recibió por correo.</p>}
           {detalle.titular_viaja === false && <p className="mt-2 text-[15px]">El usuario/a responsable no viaja. A cargo en la casa: <strong>{detalle.a_cargo}</strong>.</p>}
           {detalle.perro_asistencia && (
             <p className="mt-2 text-[15px]">
@@ -150,28 +141,8 @@ export function ReservasEncargada() {
           )}
           {detalle.motivo_anulacion && <p className="mt-3 rounded-lg bg-error-50 px-3 py-2 text-[15px] text-error-700">{detalle.motivo_anulacion}</p>}
 
-          <p className="mt-4 text-[13px] font-medium text-tinta-500">Historial</p>
-          <ul className="mt-1 space-y-0.5 text-sm text-tinta-700">
-            <li>Reservada {antiguedad(detalle.creada_en)} · {detalle.confirmada_por ?? 'confirmada'}</li>
-            {(detalle.notificaciones ?? []).map((n, i) =>
-              n.tipo === 'acta' ? (
-                <li key={i} className="flex flex-wrap items-center gap-x-2">
-                  <span>{fechaCorta(n.en.slice(0, 10), true)}: se envió el acta de entrega a {detalle.contacto?.correo ?? 'su correo'}</span>
-                  <button
-                    type="button"
-                    onClick={() => descargar(detalle, n.acta)}
-                    className="inline-flex items-center gap-1 rounded px-1 font-medium text-verde-700 hover:bg-verde-50 hover:underline"
-                  >
-                    <FileDown className="size-4" aria-hidden /> {n.acta}.pdf
-                  </button>
-                </li>
-              ) : (
-                <li key={i}>
-                  {fechaCorta(n.en.slice(0, 10), true)}: se envió {NOTIF[n.tipo] ?? n.tipo}
-                </li>
-              ),
-            )}
-          </ul>
+          <Historial reserva={detalle} />
+          <AccionesGestion key={detalle.codigo} reserva={detalle} gestor={usuario} />
 
           <div className="mt-6 flex flex-wrap justify-end gap-3">
             <Boton variante="secundario" onClick={() => setAbierta(null)}>

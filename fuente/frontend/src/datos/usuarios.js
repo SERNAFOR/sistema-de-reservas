@@ -136,9 +136,7 @@ export const EXTERNO_DEMO = {
 export const ACCESOS_DEMO = [
   { etiqueta: 'Afiliada', id: 1 },
   { etiqueta: 'Afiliada a plazo fijo', id: 2 },
-  { etiqueta: 'Jubilado', id: 3 },
   { etiqueta: 'No afiliado', id: 4 },
-  { etiqueta: 'Otro servicio público', externo: true },
   { etiqueta: 'Encargada regional', id: 5 },
   { etiqueta: 'Oficina Central', id: 6 },
   { etiqueta: 'Mantenimiento UIA', id: 7 },

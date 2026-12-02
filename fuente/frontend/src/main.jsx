@@ -21,6 +21,8 @@ import { Cobros } from './paginas/central/Cobros.jsx'
 import { CasasTarifas } from './paginas/central/Casas.jsx'
 import { Dashboard } from './paginas/central/Dashboard.jsx'
 import { ReservaAsistida } from './paginas/gestion/ReservaAsistida.jsx'
+import { PostulacionAsistida } from './paginas/gestion/PostulacionAsistida.jsx'
+import { Ingresadas } from './paginas/gestion/Ingresadas.jsx'
 
 /** Exige sesión y, si se indica, un perfil. Sin sesión lleva al ingreso. */
 function Requiere({ perfil, children }) {
@@ -64,6 +66,8 @@ createRoot(document.getElementById('root')).render(
             <Route path="central/casas" element={<Requiere perfil="central"><CasasTarifas /></Requiere>} />
             <Route path="central/dashboard" element={<Requiere perfil="central"><Dashboard /></Requiere>} />
  <Route path="gestion/reservar" element={<Requiere perfil={['encargada', 'central']}><ReservaAsistida /></Requiere>} />
+            <Route path="gestion/postular" element={<Requiere perfil={['encargada', 'central']}><PostulacionAsistida /></Requiere>} />
+            <Route path="gestion/ingresadas" element={<Requiere perfil={['encargada', 'central']}><Ingresadas /></Requiere>} />
             <Route path="gestion/reserva/:codigo" element={<Requiere perfil={['encargada', 'central']}><Comprobante /></Requiere>} />
             <Route path="central/sorteo" element={<Requiere perfil="central"><SorteoCentral /></Requiere>} />
             <Route path="uia" element={<Requiere perfil="uia"><Proximamente perfil="uia" /></Requiere>} />
