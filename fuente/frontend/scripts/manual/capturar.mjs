@@ -170,6 +170,8 @@ await p.getByLabel('Respaldo').fill('Resolución exenta N° 123 del 20-11-2026')
 await capturar(p, '47-configuracion-cambio')
 await boton(p, 'Registrar el cambio').click()
 await capturar(p, '46-configuracion')
+await p.getByRole('tab', { name: 'Historial' }).click()
+await capturar(p, '48-configuracion-historial')
 
 // ---------- 5. Vista celular ----------
 p = await paginaNueva(390, 844)
