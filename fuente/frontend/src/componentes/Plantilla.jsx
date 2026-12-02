@@ -3,6 +3,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { LogOut } from 'lucide-react'
 import { AvisoDemostracion } from './AvisoDemostracion.jsx'
 import { Banner } from './Banner.jsx'
+import { BotonTema } from './BotonTema.jsx'
 import { reiniciarDemo } from '../datos/servicio.js'
 import { CALIDADES } from '../lib/reglas.js'
 import { INICIO, useSesion } from './Perfil.jsx'
@@ -47,6 +48,9 @@ export function Plantilla() {
 
   return (
     <div className="flex min-h-dvh flex-col">
+      <a href="#contenido" className="salto-al-contenido no-imprimir">
+        Saltar al contenido
+      </a>
       <header className="no-imprimir border-b border-borde bg-white">
         <Banner />
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
@@ -97,7 +101,7 @@ export function Plantilla() {
           Está usando la maqueta como afiliado/a de demostración. Su RUT no se valida contra nóminas reales y nada sale de este navegador.
         </p>
       )}
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:py-8">
+      <main id="contenido" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:py-8">
         <Outlet />
       </main>
 
@@ -113,6 +117,7 @@ export function Plantilla() {
             <button type="button" onClick={reiniciarDemo} className="rounded px-2 py-1 font-medium text-verde-700 hover:bg-verde-50">
               Reiniciar datos de prueba
             </button>
+            <BotonTema />
           </span>
         </div>
       </footer>

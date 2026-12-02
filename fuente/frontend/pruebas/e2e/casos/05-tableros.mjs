@@ -15,7 +15,7 @@ export default async function ({ BASE, paginaNueva, comprobar }) {
   comprobar((await anchoSobrante(p)) <= 0, '«Ingresadas por mí» cabe en 390 px')
   await filas.first().locator('a').click()
   await p.waitForURL(/\/gestion\/reserva\//)
-  comprobar(await p.getByRole('region', { name: 'Gestionar a nombre de la persona' }).isVisible(), 'desde la lista se abre la reserva para gestionarla')
+  comprobar(await p.getByRole('region', { name: 'Gestionar a nombre de la persona' }).waitFor({ timeout: 5000 }).then(() => true, () => false), 'desde la lista se abre la reserva para gestionarla')
   comprobar(p.errores.length === 0, 'ingresadas: sin errores de página')
 
   const q = await paginaNueva()

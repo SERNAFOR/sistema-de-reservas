@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, MemoryRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import './index.css'
+import { aplicarTema, temaGuardado } from './componentes/BotonTema.jsx'
 import { INICIO, ProveedorSesion, useSesion } from './componentes/Perfil.jsx'
 import { Plantilla } from './componentes/Plantilla.jsx'
 import { Ingreso } from './paginas/Ingreso.jsx'
@@ -38,6 +39,8 @@ const sol = (el) => <Requiere perfil="solicitante">{el}</Requiere>
 
 /** La versión publicada como página de claude.ai navega en memoria: su dirección no se puede cambiar. */
 const Enrutador = import.meta.env.MODE === 'pagina' ? MemoryRouter : BrowserRouter
+
+aplicarTema(temaGuardado())
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

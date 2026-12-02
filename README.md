@@ -49,6 +49,10 @@ desistimiento para ver cómo el cupo se ofrece a la lista de espera.
   `fuente/frontend/dist-pagina/github-pages/index.html`).
 - `fuente/`: código fuente de la maqueta (React 19 + Vite + Tailwind 4, sin backend) y
   `fuente/docs/DECISIONES.md` con las decisiones y los pendientes con Bienestar.
+- `.semilla`, `DEUDA.md` y `contexto/`: la alineación con `coipo_master_produccion` del
+  02-12-2026. El repositorio no se sembró; declara solo el estándar de interfaz (tema claro y
+  oscuro, foco visible, movimiento reducido). El detalle está en
+  `fuente/docs/CUMPLIMIENTO-FABRICA.md`.
 
 ## Cómo actualizar la maqueta publicada
 

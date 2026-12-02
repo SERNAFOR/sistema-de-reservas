@@ -119,7 +119,7 @@ function Postulacion({ sorteo: s, lista }) {
                         {v === undefined ? null : (
                         <span
                           className={`grid h-8 place-items-center rounded tabular-nums ${v ? 'font-semibold' : 'text-tinta-400'} ${v / max > 0.6 ? 'text-white' : 'text-tinta-900'}`}
-                          style={{ background: v ? `color-mix(in srgb, var(--color-verde-700) ${Math.round(15 + (v / max) * 85)}%, white)` : '#f5f5f4' }}
+                          style={{ background: v ? `color-mix(in srgb, var(--color-verde-700) ${Math.round(15 + (v / max) * 85)}%, var(--color-white))` : 'var(--color-stone-100)' }}
                           title={`${f.casa.nombre}, ${codigoTurno(f.turnos[i])} (${rangoFechas(f.turnos[i].entrada, f.turnos[i].salida)}): ${plural(v, 'postulante', 'postulantes')}`}
                         >
                           {v || '·'}

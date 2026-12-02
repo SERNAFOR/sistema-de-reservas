@@ -38,11 +38,19 @@ vuelve los datos al estado inicial.
 ```
 frontend/src/
   datos/        casas.js, usuarios.js (nómina ficticia), inventarios.js y servicio.js (imita la futura API)
-  lib/          reglas.js (reglamento y parámetros), indicadores.js (dashboard), acta.js (PDF), csv.js, fechas.js, formato.js
-  componentes/  plantilla, calendario, botones y elementos comunes
-  paginas/      Ingreso.jsx, solicitante/ (paso 1), encargada/ (paso 2), central/ (paso 3) y otros/ (pendientes)
+  lib/          reglas.js (reglamento y parámetros), sorteo.js, asistida.js, indicadores.js (dashboard), acta.js (PDF), tema.js, csv.js, fechas.js, formato.js
+  componentes/  plantilla, banner, franja de maqueta, botón de tema, calendario y elementos comunes
+  paginas/      Ingreso.jsx, solicitante/, encargada/, central/, gestion/ (reserva asistida) y otros/
+  index.css     tokens de color de los temas claro y oscuro, foco, movimiento reducido
+frontend/pruebas/   unitarias/ (npm test) y e2e/ (npm run e2e, Chrome instalado, fecha fija 25-11-2026)
+frontend/scripts/   pagina.mjs (página única), manual/ (capturas y PDF), auditar.mjs (axe-core y 320 px)
 docs/DECISIONES.md  alcance, decisiones tomadas y puntos por confirmar
+docs/CUMPLIMIENTO-FABRICA.md  estado frente al estándar de coipo_master_produccion
 ```
+
+El tema (Sistema, Claro u Oscuro) se elige con el botón del pie y se guarda en `localStorage`
+(`coipo_tema`, la misma clave que la semilla de la fábrica). `index.html` lo aplica antes de
+pintar.
 
 Todos los datos son de demostración: personas y RUT ficticios, fotos de stock,
 tarifas referenciales. Nada sale del navegador.

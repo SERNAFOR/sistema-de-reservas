@@ -223,3 +223,7 @@ obliga (§1-bis); las diferencias quedan para Luis en `03-ENTREGA.md`.
 - 2026-11-02 · CON001 · La maqueta se construyó antes de levantar el problema con la
   contraparte (anti-patrón del objetivo 0): faltó preguntar desde el inicio quién aprueba
   y cuántas reservas hay por año.
+- 2026-12-02 · CON001 · Al alinear con la fábrica, el tema oscuro dejó casi invisible el
+  título del banner (`text-white` sobre una imagen, que el tema invierte) y ni el juez de
+  interfaz ni axe-core lo marcaron: mirar las capturas de cada tema, no solo los números.
+  Detalle en `fuente/docs/CUMPLIMIENTO-FABRICA.md`.

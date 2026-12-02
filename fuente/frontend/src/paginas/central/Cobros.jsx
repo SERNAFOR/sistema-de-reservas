@@ -37,7 +37,7 @@ export function Cobros() {
             role="tab"
             aria-selected={pestana === k}
             onClick={() => setPestana(k)}
-            className={`-mb-px border-b-2 px-3 py-2.5 text-[15px] font-medium ${pestana === k ? 'border-verde-700 text-verde-800' : 'border-transparent text-tinta-500 hover:text-tinta-900'}`}
+            className={`-mb-px border-b-2 px-2 py-2.5 sm:px-3 text-[15px] font-medium ${pestana === k ? 'border-verde-700 text-verde-800' : 'border-transparent text-tinta-500 hover:text-tinta-900'}`}
           >
             {t}
           </button>

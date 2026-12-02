@@ -1,28 +1,101 @@
 # Cumplimiento del estándar de coipo_master_produccion
 
-> **Nota del 02-12-2026.** Este documento se restauró desde `d0bccf2` tras la vuelta de la
-> maqueta al diseño del 06-11-2026 (`2e92240`, ajuste de la UIA). Describe la maqueta del
-> 25-11. Sobre el diseño del 06-11:
+## Estado al 02-12-2026: alineación con la fábrica
+
+Pedida por Álvaro Zegers (UIA): «apliques para el proyecto lo que se informa y obliga en
+coipo_master_produccion». Se siguió `prompts/50-alinear-un-repositorio.md` con dos decisiones
+suyas: **alcance completo de interfaz, con tema oscuro** (reaplicar el estándar del 12-11 y
+declararlo en `.semilla`) y **no tocar la fábrica** (sin ficha en `flota/alineaciones/` ni
+entrada en `APRENDIZAJES-DE-ALINEACION.md`; quedan para cuando se decida).
+
+Fuentes: `coipo_master_produccion` @ `dcb1b8d` (2026-11-25), `coipo_jueces` v2.0.27 @
+`7e89a13` (2026-11-29). Ancla de reversión: etiqueta `pre-alineacion-2026-12-02` (`c5141fa`).
+
+**Alinear no es sembrar.** El repositorio no se sembró y no se le corrió `sembrar.py`. Su
+`.semilla` declara solo `adopta: interfaz`, sin `fabrica:`: `j12` sale NO_APLICA y se cuenta
+como supresión, con su fila en [`DEUDA.md`](../../DEUDA.md).
+
+### Gate, antes y después
+
+| | Comprobaciones | Bloqueantes | Avisos | Supresiones |
+|---|---|---|---|---|
+| Antes (`c5141fa`) | 5 | 1 (`G8-8`: `.gitignore` sin `/.env`) | 0 | 0 |
+| Después | 10 | 0 | 4 (`FAB-8`, `COD-1` ×3) | 1 (`j12`) |
+
+`j13` (interfaz) da OK en sus 3 comprobaciones. `j01`, `j06` y `j11` siguen SIN_EVALUAR: no hay
+compose ni `/health`, y eso no es un aprobado. Los cuatro avisos, con su razón, están en
+`DEUDA.md`.
+
+### Qué se hizo
+
+| Tanda | Qué | Cierra |
+|---|---|---|
+| 1 | `/.env` en el `.gitignore` de la raíz | `G8-8` |
+| 2 | Estándar de interfaz del 12-11 reaplicado desde `d0bccf2`: `index.css` con los tokens de los dos temas, foco como token (`--foco-*`), una sola curva y movimiento reducido completo; `lib/tema.js` y `BotonTema.jsx` («Tema: Sistema / Claro / Oscuro», clave `coipo_tema`); tema aplicado antes de pintar y `<meta name="color-scheme">` en `index.html`; salto al contenido; se quitaron los `outline-none` de campos y gráficos; el mapa de calor del sorteo usa tokens | `UI-3`, `UI-4`, `UI-8`, `UI-9`, `UI-10`, `UI-15`, `UI-21` |
+| 3 | Banner del 12-11 (`UI-1`): el título se ubica sobre el ancho pintado de la imagen y usa `text-sobre-banner`; bajo 560 px, el asset corto. En el banner del 06-11 el título era `text-white` y en oscuro quedaba casi invisible | `UI-1`, `UI-3` |
+| 4 | Lo que encontró axe-core: el calendario muestra un mes cuando su contenedor es angosto (columna de la casa), para que cada día mida al menos 24 px; el contador del filtro activo sin `opacity-70` (3,26:1 en oscuro); las pestañas de Cobros caben en 320 px | WCAG 2.5.8, `UI-14`, `UI-20` |
+| 5 | `.semilla` (`adopta: interfaz`), `DEUDA.md`, `contexto/` (inventario, hechos verificados, contradicciones), este documento, los README y el manual (botón de tema y calendario; capturas y PDF regenerados) | FASE 9, punto 1, del protocolo |
+
+### Cómo se verificó
+
+- `npm test`: 33 de 33. `npm run build && npm run e2e`: 88 de 88. Una comprobación e2e falló una
+  vez de tres por carrera (leía la pantalla antes de que terminara de pintar); ahora espera
+  hasta 5 s.
+- `npm run lint`: 70 errores, los mismos que antes (tope acordado: 73).
+- axe-core 4.10.2, WCAG 2.0/2.1/2.2 A y AA, 16 pantallas de los cuatro perfiles, tema claro y
+  oscuro, a 1366 px: **0 violaciones** (antes de la tanda 4: 4). Desborde a 320 px: 0 pantallas
+  (antes: Cobros, 1 px). Script: `fuente/frontend/scripts/auditar.mjs`.
+- Capturas del tema oscuro miradas una por una (ingreso, casa, reservas, temporadas,
+  dashboard) y del banner a 390 y 1366 px. Así se vio el título invisible, que ningún juez
+  ni axe-core marcó.
+
+### Estado de las reglas de interfaz
+
+| Regla | Estado |
+|---|---|
+| `UI-1`, `UI-2`, `UI-5` banner | Cumple (tanda 3) |
+| `UI-3`, `UI-4` dos temas por tokens | Cumple; `j13` OK |
+| `UI-8` una curva, `UI-15` movimiento reducido | Cumple; `j13` OK |
+| `UI-9`, `UI-10` foco como token, sin `outline:0` sin reemplazo | Cumple; `j13` OK |
+| `UI-13`, `UI-14` estado no solo por color, contraste 4,5:1 | Cumple (axe-core, 16 pantallas, dos temas) |
+| `UI-16` viewport, `UI-20` sin desborde a 320 px | Cumple |
+| `UI-21` `color-scheme` y tema antes de pintar | Cumple |
+| `UI-7` sin literales de tamaño | **Brecha**: 309 `text-[Npx]` de Tailwind arbitrario |
+| `UI-17` solo los cuatro cortes de §8.2 | **Brecha**: 176 usos de `sm:`/`md:`/`lg:`/`xl:` de Tailwind |
+| `UI-18` toque de 44 px con puntero grueso | Parcial; no se volvió a medir en esta pasada |
+
+`UI-7` y `UI-17` se cierran al portar a los tokens de la semilla en el aplicativo definitivo.
+
+### Código (COD), sin cambios
+
+`j16` no mide este frontend porque busca `frontend/package.json` en la raíz (aquí está en
+`fuente/frontend/`). Medido a mano: 54 archivos `.js`/`.jsx` en `src/` y ninguno TypeScript
+(`COD-2`); sin capas hexagonales (`COD-3`); 70 errores de lint (`COD-5`); tres archivos sobre
+800 líneas, uno sobre 1.000 (`COD-1`, en `DEUDA.md`). Siguen siendo brecha por la misma razón
+de la §3: la maqueta es la especificación, y el producto (`coipo_reserva_bienestar`) nace en
+TypeScript y capas.
+
+### Pendiente y desconocido
+
+- **En la fábrica** (decisión de no tocarla): la ficha `flota/alineaciones/coipo_sistema-de-reservas.md`
+  y las entradas de `APRENDIZAJES-DE-ALINEACION.md`: el texto sobre una imagen que el tema
+  oscuro invierte y que ni `j13` ni axe-core ven, y `j16` ciego a un frontend fuera de la raíz.
+- **Gate en CI**: no hay workflows. El protocolo lo enchufa al final y en `advisory`; no se
+  hizo.
+- DESCONOCIDO: lectores de pantalla y las pantallas fuera de las 16 auditadas (ver
+  `contexto/HECHOS.md`).
+
+---
+
+> **Lo que sigue es historia.** Las §0 a §5 describen la maqueta del 25-11 y del 12-11, que
+> el 02-12 volvió al diseño del 06-11 (`2e92240`) y después se rediseñó (`ec90cfe`). Sus
+> cifras (líneas, errores de lint, claves de `localStorage`, ingreso por COIPO IAM) son de
+> esas fechas y no del árbol actual.
 >
-> - **Se reaplicaron** los arreglos A, B (la «Vista celular» en la página publicada), C
->   (solo la prioridad del banner) y D de la sección 0.2, y el H (`<dialog>` nativo). Verificado:
->   la página construida trae la «Vista celular» y los RUT de prueba, y el recorrido del
->   diálogo pasa sus 10 comprobaciones sin errores de página.
-> - **Vuelven a estar abiertas** las reglas de interfaz que se cerraron el 12-11 (sección 2):
->   el diseño del 06-11 no tiene tema oscuro (UI-3, UI-4), ni el foco como token (UI-10), ni el
->   movimiento reducido completo (UI-15), ni el salto al contenido; tampoco el ingreso por el
->   COIPO IAM (sección 4). No se reaplicaron porque cambian lo que se ve.
-> - **COD-5 medido sobre el 06-11:** `npm run lint` daba 74 errores (39 `no-nested-ternary`,
->   24 `complexity`, 5 `eqeqeq`, 3 `max-lines` —`datos/servicio.js` 1.169 líneas, `datos/casas.js`
->   972, `paginas/central/Casas.jsx` 837—, 1 `max-params`, 1 `max-depth` y 1 `rules-of-hooks`) y
->   39 avisos. El de `rules-of-hooks` —`useSesion()` después de un `return` temprano en
->   `paginas/solicitante/Comprobante.jsx`— se corrigió el 02-12 moviendo la llamada antes del
->   `return`; quedan 73. No se logró reproducir una falla visible en Chrome (un recorrido de la
->   reserva inexistente a una existente sin recargar pasó con el código original y con el
->   corregido): es una violación de la regla de hooks de React, no un error comprobado. `datos/servicio.js` pasa de 1.000 líneas
->   (COD-1 bloquea en lo sembrado).
-> - El hallazgo F (manual) vuelve a estar abierto: el `manual-usuario.pdf` es el del 06-11 y
->   no tiene fuente versionada; se rehace en el paso 5 del rediseño.
+> Nota del 02-12-2026, antes de la alineación: sobre el diseño del 06-11 se reaplicaron los
+> arreglos A, B, C (prioridad del banner), D y H de la §0.2, y se corrigió el
+> `rules-of-hooks` de `paginas/solicitante/Comprobante.jsx` (no se logró reproducir una falla
+> visible en Chrome).
 
 ## 0. Revisión del 25-11-2026
 

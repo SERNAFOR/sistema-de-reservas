@@ -4,9 +4,9 @@ import { TriangleAlert } from 'lucide-react'
  * Franja permanente de advertencia: esto es una maqueta, no un sistema.
  *
  * Portada de coipo_cabania (frontend/src/components/layout/AvisoDemostracion.jsx) el
- * 02-12-2026, para publicar esta maqueta en https://reserva-bienestar.conaf.cl, donde
- * cualquiera de la red CONAF puede entrar y creer que está reservando de verdad. No se
- * quita sin decisión de Bienestar o de la UIA.
+ * 02-12-2026: la maqueta está publicada en GitHub Pages, donde cualquiera con el enlace
+ * puede entrar y creer que está reservando de verdad. No se quita sin decisión de
+ * Bienestar o de la UIA.
  *
  * Va DEBAJO del banner institucional, nunca encima: el banner empieza en y=0. No es un
  * <header> ni lleva role="banner": la página tiene un solo landmark de cada tipo.

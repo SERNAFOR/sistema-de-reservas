@@ -8,6 +8,7 @@ import { formatearRut, rutValido } from '../lib/formato.js'
 import { INICIO, useSesion } from '../componentes/Perfil.jsx'
 import { MANUAL } from '../componentes/Plantilla.jsx'
 import { AvisoDemostracion } from '../componentes/AvisoDemostracion.jsx'
+import { BotonTema } from '../componentes/BotonTema.jsx'
 import { Aviso, Boton, Campo, claseEntrada } from '../componentes/ui.jsx'
 
 /** a••••••@conaf.cl */
@@ -88,10 +89,13 @@ export function Ingreso() {
 
   return (
     <div className="flex min-h-dvh flex-col bg-fondo">
+      <a href="#contenido" className="salto-al-contenido no-imprimir">
+        Saltar al contenido
+      </a>
       <Banner />
       <AvisoDemostracion />
 
-      <main className="mx-auto w-full max-w-md flex-1 px-4 py-8 sm:py-12">
+      <main id="contenido" tabIndex={-1} className="mx-auto w-full max-w-md flex-1 px-4 py-8 sm:py-12">
         <p className="text-[13px] font-semibold uppercase tracking-wide text-verde-700">Servicio de Bienestar · CONAF</p>
         <h1 className="mt-1 text-[26px] font-bold leading-tight text-tinta-900">Casas de Veraneo</h1>
 
@@ -179,6 +183,8 @@ export function Ingreso() {
           <a href={MANUAL} target="_blank" rel="noreferrer" className="font-medium text-verde-700 underline underline-offset-2 hover:text-verde-800">
             Manual de usuario (PDF)
           </a>
+          <span className="mx-2 text-tinta-400" aria-hidden="true">·</span>
+          <BotonTema />
         </p>
 
         <section className="mt-4 rounded-xl border border-dashed border-borde p-4" aria-labelledby="demo-titulo">

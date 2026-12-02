@@ -59,10 +59,13 @@ export function Calendario({ noDisponibles, entrada, salida, onCambio, calidad, 
         </button>
       </div>
 
-      <div className="grid gap-6 sm:grid-cols-2">
-        {meses.map((m, i) => (
-          <Mes key={m} mes={m} oculto={i === 1} estado={estado} entrada={entrada} salida={salida} salidaMaxima={salidaMaxima} elegir={elegir} />
-        ))}
+      {/* Dos meses solo si caben con días de 44 px: en la columna lateral de la casa va uno (WCAG 2.5.8). */}
+      <div className="@container">
+        <div className="grid gap-6 @lg:grid-cols-2">
+          {meses.map((m, i) => (
+            <Mes key={m} mes={m} oculto={i === 1} estado={estado} entrada={entrada} salida={salida} salidaMaxima={salidaMaxima} elegir={elegir} />
+          ))}
+        </div>
       </div>
 
       <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-tinta-500">
@@ -86,7 +89,7 @@ function Mes({ mes, oculto, estado, entrada, salida, salidaMaxima, elegir }) {
   const dias = Array.from({ length: total }, (_, i) => sumarDias(mes, i))
 
   return (
-    <div className={oculto ? 'hidden sm:block' : ''}>
+    <div className={oculto ? 'hidden @lg:block' : ''}>
       <p className="mb-2 text-center text-[15px] font-semibold capitalize text-tinta-900">{nombreMes(mes)}</p>
       <div className="grid grid-cols-7 text-center text-xs font-medium text-tinta-400">
         {DIAS.map((d, i) => (
