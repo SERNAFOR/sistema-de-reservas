@@ -43,6 +43,46 @@ desistimiento para ver cómo el cupo se ofrece a la lista de espera.
 
 **Reiniciar datos de prueba**, en el pie de página, vuelve todo al estado inicial.
 
+## Ingreso por el COIPO IAM
+
+Desde el 02-12-2026 la maqueta se ingresa como lo hará el aplicativo: con la cuenta
+institucional del **COIPO IAM**, el servicio de identidades de CONAF. Reemplaza el ingreso
+anterior con RUT, nombre y código al correo. La fábrica lo pide para los funcionarios
+(`capacidades/clave-unica/ARQUITECTURA.md` de `coipo_master_produccion`).
+
+**El recorrido**
+
+1. «Ingresar con COIPO IAM» lleva a la pantalla del IAM con la aplicación de origen
+   (`client_id=reservas-casas-veraneo`), la dirección de vuelta (`/auth/callback`) y un `state`
+   de un solo uso.
+2. En el IAM la persona escribe su usuario institucional y su contraseña. El IAM vuelve a la
+   aplicación con un `code` de un solo uso.
+3. La aplicación valida el `state`, canjea el `code` y recibe los datos de la cuenta: `sub`,
+   `username`, `email`, `role` y `region_id`. Abre la sesión en el inicio del perfil.
+
+**Quién entra y con qué perfil** (`fuente/frontend/src/lib/ingreso.js`)
+
+| La cuenta del IAM | Entra como |
+|---|---|
+| rol `encargado_regional` | encargada regional |
+| rol `encargado_nacional` | Oficina Central |
+| rol `mantenimiento_uia` | Mantenimiento UIA |
+| sin rol, y la nómina dice que es personal de CONAF (afiliado/a activo/a, a plazo fijo o no afiliado/a) | solicitante: reserva y postula |
+| cualquier otra | no entra: ve «Su cuenta no tiene acceso a esta aplicación» y se le orienta al encargado regional |
+
+Cancelar en el IAM, una vuelta con un `state` ajeno o un `code` ya usado terminan sin sesión.
+
+**Qué es simulado.** En la maqueta el IAM es una pantalla más de la propia página
+(`fuente/frontend/src/datos/iam.js` y `src/paginas/iam/`), rotulada «Simulado en la maqueta»:
+las cuentas son ficticias, todas con la contraseña `maqueta`, y no valida cuentas reales. Todo
+ocurre en el navegador, sin seguridad real. En el aplicativo (`coipo_reserva_bienestar`) el
+canje lo hace el backend (patrón BFF) contra el IAM real, y el token no llega al navegador.
+
+**Pendiente con Luis Monsalve:** los nombres definitivos de los roles y del atributo
+`region_id` se fijan al registrar la aplicación en el IAM (`prompts/15-registrar-en-el-iam.md`
+de la fábrica). Detalle de la decisión en `fuente/docs/DECISIONES.md`, «Ingreso por el COIPO
+IAM».
+
 ## Contenido del repositorio
 
 - `insumos/`: problema, solución, rastro y entrega de la iniciativa CON001 según la
