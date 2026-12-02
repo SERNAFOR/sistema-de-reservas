@@ -7,7 +7,7 @@ import { correoEncargada } from '../../datos/usuarios.js'
 import { CATEGORIAS_INVENTARIO } from '../../datos/inventarios.js'
 import { fechaCorta, fechaLarga, nombreMes } from '../../lib/fechas.js'
 import { pesos, plural } from '../../lib/formato.js'
-import { PARAMETROS, estadoReserva, glosaTransferencia, noches } from '../../lib/reglas.js'
+import { estadoReserva, glosaTransferencia, noches, reglaDeReserva } from '../../lib/reglas.js'
 import { Aviso, Boton, Estado, Tarjeta } from '../../componentes/ui.jsx'
 import { enVisor } from '../../lib/guardar.js'
 import { DatosCuenta } from '../../componentes/Transferencia.jsx'
@@ -94,8 +94,8 @@ export function Comprobante() {
         <dl className="mt-4 grid gap-4 sm:grid-cols-2">
           <Dato t="Casa" v={r.casa.nombre} d={`${r.casa.localidad}, ${region}`} />
           <Dato t="Dirección" v={r.casa.direccion} />
-          <Dato t="Llegada" v={fechaLarga(r.entrada)} d={`Desde las ${PARAMETROS.hora_ingreso}`} />
-          <Dato t="Salida" v={fechaLarga(r.salida)} d={`Hasta las ${PARAMETROS.hora_salida}`} />
+          <Dato t="Llegada" v={fechaLarga(r.entrada)} d={`Desde las ${reglaDeReserva(r, 'hora_ingreso')}`} />
+          <Dato t="Salida" v={fechaLarga(r.salida)} d={`Hasta las ${reglaDeReserva(r, 'hora_salida')}`} />
           {r.ocupantes.length > 0 && <Dato t="Personas" v={plural(r.ocupantes.length, 'persona', 'personas')} d={r.ocupantes.map((o) => o.nombre).join(', ')} />}
           {r.registrada_por && (
             <Dato
@@ -161,7 +161,7 @@ export function Comprobante() {
               <FileDown className="size-4" aria-hidden /> Descargar acta (PDF)
             </Boton>
           </Tarjeta>
-          <InventarioCasa inv={r.actas.at(-1).inventario} correo={correoEncargada(r.casa.region)} />
+          <InventarioCasa inv={r.actas.at(-1).inventario} correo={correoEncargada(r.casa.region)} horas={reglaDeReserva(r, 'plazo_observaciones_horas')} />
         </>
       )}
 
@@ -195,13 +195,13 @@ function Dato({ t, v, d }) {
 const ESTADO_ITEM = { regular: 'bg-alerta-50 text-alerta-700', malo: 'bg-error-50 text-error-700' }
 
 /** Inventario que la encargada envió con la reserva (Art. 13, Anexo B). */
-function InventarioCasa({ inv, correo }) {
+function InventarioCasa({ inv, correo, horas }) {
   const s = inv.seguridad
   return (
     <Tarjeta className="mt-6 p-6">
       <h2 className="text-lg font-semibold">Inventario de la casa</h2>
       <p className="mt-1 text-[15px] text-tinta-700">
-        Revíselo al llegar. Tiene <strong>{PARAMETROS.plazo_observaciones_horas} horas</strong> desde el ingreso para informar cualquier daño o faltante; después se entiende recibida conforme (Art. 13).
+        Revíselo al llegar. Tiene <strong>{horas} horas</strong> desde el ingreso para informar cualquier daño o faltante; después se entiende recibida conforme (Art. 13).
       </p>
       <ol className="mt-3 list-decimal space-y-1 rounded-lg bg-stone-50 py-3 pl-9 pr-4 text-[15px] text-tinta-700">
         <li>
@@ -209,7 +209,7 @@ function InventarioCasa({ inv, correo }) {
           <a href={`mailto:${correo}`} className="font-medium text-verde-700 underline">
             {correo}
           </a>{' '}
-          dentro de las {PARAMETROS.plazo_observaciones_horas} horas.
+          dentro de las {horas} horas.
         </li>
         <li>
           <strong>Al salir:</strong> envíe el acta firmada al mismo correo.

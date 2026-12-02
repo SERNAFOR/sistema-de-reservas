@@ -6,8 +6,10 @@
  * N° 6188/2026 (llamado a postular, verano 2027), por decisión de Álvaro
  * Zegers: donde el reglamento propuesto dice otra cosa, se anota.
  *
- * Todo lo que el reglamento deja como número está en PARAMETROS: en la
- * versión con base de datos, el perfil Administración Oficina Central los edita.
+ * Todo lo que el reglamento deja como número está en PARAMETROS. Desde el
+ * 02-12-2026 Oficina Central los cambia en Configuración (datos/configuracion.js),
+ * con fecha de vigencia y respaldo: PARAMETROS tiene siempre los valores que rigen
+ * hoy, y `parametroEn(clave, dia)` da el que regía cualquier otro día.
  */
 
 import { diasEntre, fechaCorta, hoyISO, mesDe, nombreMes, restarDiasHabiles, sumarDias } from './fechas.js'
@@ -30,7 +32,39 @@ export const PARAMETROS = {
   respaldo_tipos_aceptados: ['correo', 'formulario'], // qué respaldo de la solicitud se acepta
   respaldo_adjunto_obligatorio: false, // si el encargado debe adjuntar el archivo del respaldo
   vacantes_otro_servicio_respetan_anticipacion: true, // Art. 9 también para los turnos vacantes del sorteo
+  // Formas de pago según el grupo de la persona (decisión 20-10-2026, ajusta el Art. 21). Ver `grupoDePago`.
+  formas_pago: { activo: ['planilla'], plazo_fijo: ['planilla', 'transferencia'], jubilado: ['transferencia'], otro_servicio: ['transferencia'] },
+  // Cuenta de destino de las transferencias.
+  cuenta_transferencia: { titular: 'Corporación Nacional Forestal', rut: '61.313.000-4', banco: 'Banco de Chile', tipo: 'Cuenta corriente', numero: '500-04' },
 }
+
+/* ---------- Vigencia de los parámetros ---------- */
+
+/** Los valores de origen, antes de cualquier cambio de Oficina Central. */
+const PARAMETROS_BASE = structuredClone(PARAMETROS)
+let CAMBIOS = []
+
+export const valorBase = (clave) => PARAMETROS_BASE[clave]
+
+/**
+ * El valor que regía un día: el último cambio no anulado con vigencia hasta ese día (si dos
+ * rigen desde el mismo día, el registrado después), o el de origen.
+ */
+export function parametroEn(clave, dia = hoyISO()) {
+  const rigen = CAMBIOS.filter((c) => c.clave === clave && !c.anulado && c.vigente_desde <= dia)
+  const elegido = rigen.reduce((a, c) => (a && `${a.vigente_desde}${a.en}` > `${c.vigente_desde}${c.en}` ? a : c), null)
+  return elegido ? elegido.valor : PARAMETROS_BASE[clave]
+}
+
+/** Carga el historial de cambios y deja en PARAMETROS los valores que rigen `hoy`. */
+export function aplicarCambiosDeParametros(cambios, hoy = hoyISO()) {
+  CAMBIOS = cambios ?? []
+  for (const clave of Object.keys(PARAMETROS_BASE)) PARAMETROS[clave] = parametroEn(clave, hoy)
+}
+
+/** El día en que se registró una reserva: sus reglas son las que regían ese día. */
+export const diaDeReserva = (r) => (r?.creada_en ?? hoyISO()).slice(0, 10)
+export const reglaDeReserva = (r, clave) => parametroEn(clave, diaDeReserva(r))
 
 /**
  * Tarifa diferenciada (Art. 19): la resolución anual fija valores propios para
@@ -59,28 +93,28 @@ export const CALIDADES = {
   otro_servicio: 'Funcionario/a de otro servicio público',
 }
 
-/**
- * Formas de pago según la calidad (decisión 20-10-2026, ajusta el Art. 21):
- * - Funcionarios de CONAF (afiliados activos y no afiliados): descuento por planilla.
- * - Funcionarios de CONAF a plazo fijo: planilla o transferencia.
- * - Afiliados jubilados y funcionarios de otros servicios públicos: transferencia,
- *   antes de llegar (pago anticipado de toda la estadía).
- * Se eliminó el pago en dependencias de Bienestar.
- */
-export function formasDePago(u) {
-  if (u.calidad === 'jubilado' || u.calidad === 'otro_servicio') return ['transferencia']
-  if (u.plazo_fijo) return ['planilla', 'transferencia']
-  return ['planilla']
+/** Grupos de personas para las formas de pago (PARAMETROS.formas_pago). */
+export const GRUPOS_DE_PAGO = {
+  activo: 'Personal de CONAF de planta o contrata (afiliado/a o no)',
+  plazo_fijo: 'Personal de CONAF a plazo fijo',
+  jubilado: 'Afiliado/a jubilado/a',
+  otro_servicio: 'Funcionario/a de otro servicio público',
 }
 
-/** Cuenta de destino de las transferencias. */
-export const DATOS_TRANSFERENCIA = {
-  titular: 'Corporación Nacional Forestal',
-  rut: '61.313.000-4',
-  banco: 'Banco de Chile',
-  tipo: 'Cuenta corriente',
-  numero: '500-04',
+/** Los grupos que no están en la planilla de remuneraciones de CONAF: no pagan por planilla. */
+export const GRUPOS_SIN_PLANILLA = ['jubilado', 'otro_servicio']
+
+export function grupoDePago(u) {
+  if (u.calidad === 'jubilado' || u.calidad === 'otro_servicio') return u.calidad
+  return u.plazo_fijo ? 'plazo_fijo' : 'activo'
 }
+
+/**
+ * Formas de pago según el grupo (decisión 20-10-2026, ajusta el Art. 21): por defecto,
+ * planilla para el personal de CONAF; planilla o transferencia a plazo fijo; transferencia
+ * antes de llegar para jubilados/as y otros servicios. Las cambia Oficina Central.
+ */
+export const formasDePago = (u) => [...(PARAMETROS.formas_pago[grupoDePago(u)] ?? ['transferencia'])]
 
 /** Glosa que identifica el pago: casa y código de la reserva. */
 export const glosaTransferencia = (casa, codigo) => `Pago casa ${casa.nombre} ${codigo}`
@@ -102,16 +136,16 @@ export const PARENTESCOS = [
   { valor: 'acompanante', etiqueta: 'Otra persona autorizada' },
 ]
 
-/** Condiciones de uso que el solicitante acepta al reservar (Títulos II a IV). */
-export const CONDICIONES_USO = [
-  `Ingreso desde las ${PARAMETROS.hora_ingreso} y salida hasta las ${PARAMETROS.hora_salida} (Art. 12).`,
+/** Condiciones de uso que el solicitante acepta al reservar (Títulos II a IV), con los valores que rigen `dia`. */
+export const condicionesDeUso = (dia = hoyISO()) => [
+  `Ingreso desde las ${parametroEn('hora_ingreso', dia)} y salida hasta las ${parametroEn('hora_salida', dia)} (Art. 12).`,
   'La reserva es personal e intransferible: no se puede ceder ni subarrendar (Art. 8).',
-  `Al llegar revise el inventario; tiene ${PARAMETROS.plazo_observaciones_horas} horas para informar daños o faltantes (Art. 13).`,
+  `Al llegar revise el inventario; tiene ${parametroEn('plazo_observaciones_horas', dia)} horas para informar daños o faltantes (Art. 13).`,
   'No puede pernoctar más gente que la autorizada en la reserva; cada persona adicional paga la tarifa con 50% de recargo (Art. 14).',
   'No se permiten mascotas, salvo perros de asistencia informados en la reserva (Art. 15).',
   'Prohibido fumar en interiores y encender fuego fuera de lugares habilitados; cierre el gas al salir (Art. 16).',
   'Descanso entre las 22:00 y las 08:00 y respeto del reglamento del condominio (Art. 17).',
-  `Si se retira antes de tiempo, avise con ${PARAMETROS.aviso_retiro_anticipado_dias} días; sin aviso se cobra el período completo (Art. 10 e).`,
+  `Si se retira antes de tiempo, avise con ${parametroEn('aviso_retiro_anticipado_dias', dia)} días; sin aviso se cobra el período completo (Art. 10 e).`,
 ]
 
 export const temporadaAltaDe = (iso) => TEMPORADAS_ALTAS.find((t) => iso >= t.desde && iso < t.hasta)
@@ -191,17 +225,26 @@ export function validarFechas({ entrada, salida, noDisponibles, reservasUsuario 
     d = sumarDias(d, 1)
   }
   if (alta) errores.push(`Las fechas caen en ${fraseTemporada(alta)}, que se asigna por sorteo entre quienes postulen (Art. 6).`)
-  if (ocupada) errores.push('Hay noches ocupadas en ese rango (se deja un día libre entre reservas para aseo).')
+  if (ocupada) errores.push(PARAMETROS.dias_aseo_entre_reservas > 0 ? 'Hay noches ocupadas en ese rango (entre reservas se deja libre el tiempo del aseo).' : 'Hay noches ocupadas en ese rango.')
 
-  const otra = reservasUsuario.find((r) => vigente(r, hoy) && mesDe(r.entrada) === mesDe(entrada))
-  if (otra) errores.push(`Ya tiene una reserva en ${nombreMes(entrada)}. Se permite una reserva por mes calendario (Art. 7).`)
+  const maximo = PARAMETROS.reservas_por_mes
+  const enElMes = reservasUsuario.filter((r) => vigente(r, hoy) && mesDe(r.entrada) === mesDe(entrada)).length
+  if (enElMes >= maximo)
+    errores.push(
+      maximo === 1
+        ? `Ya tiene una reserva en ${nombreMes(entrada)}. Se permite una reserva por mes calendario (Art. 7).`
+        : `Ya tiene ${enElMes} reservas en ${nombreMes(entrada)}. Se permiten ${maximo} por mes calendario (Art. 7).`,
+    )
   return errores
 }
 
 export const noches = (entrada, salida) => (entrada && salida ? Math.max(0, diasEntre(entrada, salida)) : 0)
 
-/** Último día para desistir sin costo: 10 días hábiles antes de la llegada (Memo 6188/2026). */
-export const limiteDesistimiento = (entrada) => restarDiasHabiles(entrada, PARAMETROS.aviso_desistimiento_dias_habiles)
+/**
+ * Último día para desistir sin costo: 10 días hábiles antes de la llegada (Memo 6188/2026), o
+ * lo que regía `dia`, el día en que se registró la reserva (`diaDeReserva`).
+ */
+export const limiteDesistimiento = (entrada, dia = hoyISO()) => restarDiasHabiles(entrada, parametroEn('aviso_desistimiento_dias_habiles', dia))
 
 /**
  * Cargo por desistir hoy: sin costo hasta 10 días hábiles antes de la llegada;
@@ -209,7 +252,7 @@ export const limiteDesistimiento = (entrada) => restarDiasHabiles(entrada, PARAM
  * propuesto cobraba una noche con menos de 7 días corridos, Art. 10 a).
  */
 export function cargoDesistimiento(reserva, hoy = hoyISO()) {
-  return hoy <= limiteDesistimiento(reserva.entrada) ? 0 : reserva.total
+  return hoy <= limiteDesistimiento(reserva.entrada, diaDeReserva(reserva)) ? 0 : reserva.total
 }
 
 /**

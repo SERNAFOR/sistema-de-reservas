@@ -32,7 +32,7 @@ diseño del 06-11:
 |---|---|---|
 | 1 · casas, tarifas, bloqueos | dominio y `db/0100_casas.sql` | **Sirve.** El 06-11 tiene Casas y tarifas con bloqueos y retiro |
 | 3 · reglamento | Python y TypeScript con la tabla del oráculo del 18-11 | **Cambia.** El 06-11 aplica el Art. 7 (una reserva por mes en cualquier casa, no «misma casa por mes»), bloquea las fechas de temporada alta (van por sorteo) y tiene el estado «por confirmar» con transferencia sin registrar. Se regenera la tabla con el oráculo sobre el código del 06-11 |
-| 4 · parámetros con vigencia | dominio, caso y `db/0110` | **Fuera del 06-11**: no hay Configuración; los parámetros son fijos. `Parametros` del dominio sirve; el caso `CambiarParametro` queda sin pantalla (D10) |
+| 4 · parámetros con vigencia | dominio, caso y `db/0110` | **Vuelve el 02-12-2026**: Oficina Central cambia los parámetros en Configuración, con vigencia y respaldo (D10 revisada; `fuente/docs/DECISIONES.md`, «Configuración de reglas en Oficina Central»). `Parametros` y `CambiarParametro` sirven; falta anular un cambio programado |
 | 8 · inventario | dominio, caso y `db/0140` | **Sirve.** El 06-11 tiene Inventario de la encargada |
 | 9 · correo | bandeja, despacho, `stub`, plantillas | **La bandeja sirve; las plantillas no**: los textos son los del 18-11 (ficha única). Las notificaciones del 06-11 (`datos/servicio.js`) son confirmación, aceptación del reglamento, datos para transferir («por confirmar»), pago registrado, acta, anulación, devolución, postulación, resultado del sorteo y oferta de lista de espera. `GuardarPlantilla` queda sin pantalla (D10) |
 | 12 · etapa | dominio, casos y `db/0170` | **Fuera del 06-11**: no hay etapas. Se retira (D10) |
@@ -45,7 +45,7 @@ construido fuera de la especificación (hecho en la carpeta local: ver su `docs/
 | # | Decisión | Quién | Propuesta |
 |---|---|---|---|
 | D9 | La maqueta del 06-11 ingresa con RUT y código de 6 dígitos al correo. La fábrica pide el COIPO IAM para funcionarios (`capacidades/clave-unica/ARQUITECTURA.md`, punto 1: «Los funcionarios entran por el COIPO IAM»; hasta el 02-12-2026 aquí se citaba «`AGENTS.md`, capacidad 101», que no lo dice) | Álvaro Zegers y Luis Monsalve | En el aplicativo, el personal de CONAF entra por el COIPO IAM; la pantalla conserva el diseño validado salvo el paso del código. Jubilados/as y otros servicios no entran (rediseño). Desde el 02-12-2026 también la maqueta ingresa por el COIPO IAM (simulado): ver `fuente/docs/DECISIONES.md`, «Ingreso por el COIPO IAM» |
-| D10 | Qué se hace con lo construido fuera de la especificación: `CambiarParametro`, `GuardarPlantilla` y la etapa | Álvaro Zegers | Retirar la etapa; conservar parámetros y plantillas editables solo si el perfil Mantenimiento UIA los va a usar (hoy «en construcción»); si no, retirarlos |
+| D10 | Qué se hace con lo construido fuera de la especificación: `CambiarParametro`, `GuardarPlantilla` y la etapa | Álvaro Zegers | Retirar la etapa; conservar parámetros y plantillas editables solo si el perfil Mantenimiento UIA los va a usar (hoy «en construcción»); si no, retirarlos. **Revisada el 02-12-2026**: los parámetros vuelven, editables por Oficina Central en Configuración (`fuente/docs/DECISIONES.md`); la etapa y las plantillas siguen retiradas |
 
 ## Lo que falta decidir
 

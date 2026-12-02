@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { Check, Copy, Landmark } from 'lucide-react'
-import { DATOS_TRANSFERENCIA } from '../lib/reglas.js'
+import { PARAMETROS } from '../lib/reglas.js'
 import { pesos } from '../lib/formato.js'
 import { Boton } from './ui.jsx'
 
 /** Filas de datos de la cuenta de destino, con botón para copiar cada valor. */
 export function DatosCuenta({ monto, glosa }) {
-  const d = DATOS_TRANSFERENCIA
+  const d = PARAMETROS.cuenta_transferencia
   const filas = [
     ['Nombre', d.titular],
     ['RUT', d.rut],

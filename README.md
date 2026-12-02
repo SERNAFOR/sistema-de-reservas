@@ -33,7 +33,7 @@ reservas las registra la encargada regional u Oficina Central («Reservar para o
 |---|---|
 | Afiliada, afiliada a plazo fijo, no afiliado | Buscar casa, reservar (con planilla se confirma al instante; con transferencia queda «por confirmar» hasta que Oficina Central registra el pago), acta de entrega, mis reservas, desistimiento y postulación al sorteo en «Temporadas» (verano o invierno, cuando Oficina Central la habilita) |
 | Encargada regional | Llegadas y salidas, ocupación, reservas de la región, inventario, acta de entrega y reserva a nombre de otra persona |
-| Oficina Central | Alertas, nómina de descuentos, registro de transferencias (confirma la reserva), casas (retiro y reincorporación), tarifas (digitadas o por planilla Excel/CSV), bloqueos de fechas, temporadas altas (habilitar la postulación de verano o invierno) y sorteo de cada una, reserva a nombre de otra persona y dashboard |
+| Oficina Central | Alertas, nómina de descuentos, registro de transferencias (confirma la reserva), casas (retiro y reincorporación), tarifas (digitadas o por planilla Excel/CSV), bloqueos de fechas, temporadas altas (habilitar la postulación de verano o invierno) y sorteo de cada una, reserva a nombre de otra persona, dashboard y **Configuración** de las reglas de Bienestar (anticipación, reservas por mes, horarios, plazo para desistir, formas de pago, cuenta de transferencia y otras), cada cambio con fecha de vigencia y respaldo; las reservas ya hechas conservan las reglas del día en que se registraron |
 
 **Sorteo de temporada alta:** la postulación de verano 2027 está abierta y la de invierno
 2027 todavía no se habilita. Postule como afiliada en «Temporadas»; luego, como Oficina

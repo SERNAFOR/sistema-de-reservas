@@ -54,6 +54,11 @@ compose ni `/health`, y eso no es un aprobado. Los cuatro avisos, con su razón,
 - Capturas del tema oscuro miradas una por una (ingreso, casa, reservas, temporadas,
   dashboard) y del banner a 390 y 1366 px. Así se vio el título invisible, que ningún juez
   ni axe-core marcó.
+- Después, el mismo 02-12-2026, con la pestaña Configuración de Oficina Central: `npm test`
+  49 de 49, e2e 108 de 108, lint 70, axe-core 0 violaciones en 19 pantallas y 0 desbordes a
+  320 px. Las 6 pestañas y sus diálogos, con cambios vigentes, programados y anulados, se
+  recorrieron aparte con axe-core en ambos temas (0 violaciones) y se miraron las capturas
+  del tema oscuro.
 
 ### Estado de las reglas de interfaz
 

@@ -5,6 +5,7 @@ import { AvisoDemostracion } from './AvisoDemostracion.jsx'
 import { Banner } from './Banner.jsx'
 import { BotonTema } from './BotonTema.jsx'
 import { reiniciarDemo } from '../datos/servicio.js'
+import { reiniciarConfiguracion } from '../datos/configuracion.js'
 import { CALIDADES } from '../lib/reglas.js'
 import { INICIO, useSesion } from './Perfil.jsx'
 
@@ -26,6 +27,7 @@ const NAV = {
     { a: '/central/casas', texto: 'Casas y tarifas' },
     { a: '/central/sorteo', texto: 'Temporadas' },
     { a: '/central/dashboard', texto: 'Dashboard' },
+    { a: '/central/configuracion', texto: 'Configuración' },
     { a: '/gestion/ingresadas', texto: 'Ingresadas por mí' },
   ],
   uia: [{ a: '/uia', texto: 'Mantenimiento' }],
@@ -114,7 +116,7 @@ export function Plantilla() {
             <a href={MANUAL} target="_blank" rel="noreferrer" className="rounded px-2 py-1 font-medium text-verde-700 hover:bg-verde-50">
               Manual de usuario (PDF)
             </a>
-            <button type="button" onClick={reiniciarDemo} className="rounded px-2 py-1 font-medium text-verde-700 hover:bg-verde-50">
+            <button type="button" onClick={() => (reiniciarConfiguracion(), reiniciarDemo())} className="rounded px-2 py-1 font-medium text-verde-700 hover:bg-verde-50">
               Reiniciar datos de prueba
             </button>
             <BotonTema />

@@ -74,6 +74,44 @@ ajuste 1, abajo, queda como historia) y la parte de D9 que lo conservaba en la m
 registrar la aplicación en el IAM (`prompts/15-registrar-en-el-iam.md` de la fábrica). En el
 aplicativo el canje lo hace el backend (patrón BFF) y el token no llega al navegador.
 
+## Configuración de reglas en Oficina Central (02-12-2026)
+
+Decisión de Álvaro Zegers (UIA): las reglas de Bienestar para reservar y administrar las casas
+dejan de ser fijas. Oficina Central las cambia en una pestaña **Configuración**. Deja sin efecto
+la parte de D10 (`PLAN-coipo_reserva_bienestar.md`) que retiraba los parámetros editables con
+vigencia; la etapa y las plantillas de correo editables siguen retiradas.
+
+1. Seis pestañas: *Reservas* (anticipación máxima, también la de otros servicios; reservas
+   por mes; días de aseo entre reservas; horas de ingreso y salida; plazo para informar daños;
+   noches por matrimonio o AUC), *Desistimiento y cobros* (aviso para desistir sin costo,
+   aviso de retiro anticipado, cuotas por planilla, formas de pago por grupo y cuenta de
+   destino de las transferencias), *Temporada alta* (noches por turno y cuotas, como valor por
+   defecto de cada temporada nueva), *Reserva asistida* (respaldo aceptado, si el adjunto es
+   obligatorio, si otros servicios respetan su anticipación en los turnos vacantes), *Condiciones
+   de uso* (vista previa del texto que acepta la persona, para cualquier día) e *Historial*.
+2. Cada cambio pide el valor nuevo, **desde cuándo rige** (hoy o una fecha futura; no hacia
+   atrás) y el **respaldo** (resolución, memo o acuerdo). Queda en el historial con el valor
+   anterior, quién lo registró y cuándo.
+3. **Las reservas ya registradas conservan las reglas del día en que se hicieron**: plazo de
+   desistimiento y su cargo, horas de ingreso y salida, plazo para informar daños
+   (`reglaDeReserva` en `lib/reglas.js`, según `creada_en`).
+4. Un cambio programado (que todavía no rige) se puede **anular**; queda en el historial como
+   anulado. Uno que ya rige no se anula: se corrige con otro cambio.
+5. Validaciones: rangos por parámetro, horas HH:MM, al menos una forma de pago por grupo, sin
+   planilla para jubilados/as ni otros servicios (no están en la planilla de remuneraciones
+   de CONAF), cuenta completa con RUT válido, y el valor nuevo distinto del que regirá ese día.
+6. Las **tarifas** siguen en *Casas y tarifas*; Configuración remite a esa pestaña.
+7. Desde ahora «Reservas por mes» (Art. 7) y «Días de aseo» se leen del parámetro: antes el
+   texto del error estaba fijo.
+
+En la maqueta se guarda aparte de las reservas (`datos/configuracion.js`, clave
+`reserva_veraneo_config_v1`); «Reiniciar datos de prueba» la borra. En el aplicativo: el caso
+`CambiarParametro` y `db/0110` de `coipo_reserva_bienestar` (paso 4 del PLAN), con
+`POST /api/parametros`, `GET /api/parametros/historial` y `POST /api/parametros/{id}/anular`.
+
+[PENDIENTE con Bienestar] qué cambios exigen resolución y quién más, además de Oficina
+Central, puede registrarlos.
+
 ## Ingreso (ajuste 1, 20-10-2026) — reemplazado el 02-12-2026 por el COIPO IAM
 
 1. Pregunta inicial: "¿Es usted funcionario/a de CONAF?"
@@ -137,7 +175,8 @@ RUT o código, y detalle con personas, pago e historial de envíos al usuario.
 
 ## Panel de la Oficina Central (paso 3, 20-10-2026)
 
-Cinco pestañas: **Inicio**, **Cobros**, **Casas y tarifas**, **Sorteo** y **Dashboard**.
+Cinco pestañas: **Inicio**, **Cobros**, **Casas y tarifas**, **Sorteo** y **Dashboard**; desde el
+02-12-2026, una sexta: **Configuración** (sección «Configuración de reglas en Oficina Central»).
 El sorteo se describe en la sección siguiente.
 
 **Inicio nacional**
@@ -342,7 +381,8 @@ Observaciones al formulario Google actual (para Bienestar):
 1. **Solicitante**: afiliado activo, afiliado jubilado, trabajador CONAF no afiliado o
    funcionario de otro servicio público.
 2. **Encargada regional**: las casas de su región.
-3. **Administración Oficina Central**: vista nacional, cobros, tarifas, temporadas, sorteo.
+3. **Administración Oficina Central**: vista nacional, cobros, tarifas, temporadas, sorteo y
+   configuración de las reglas.
 4. **Mantenimiento UIA**: usuarios, nóminas, parámetros técnicos y auditoría.
 
 ## Reglas aplicadas al solicitante
@@ -370,7 +410,9 @@ Observaciones al formulario Google actual (para Bienestar):
 | Aseo | Un día libre entre reservas | Decisión de Bienestar |
 | Motivo de la estadía | No se pide (médico, laboral o personal); el reglamento no lo usa para asignar | Decisión 20-10-2026 |
 
-Todos los números están en `frontend/src/lib/reglas.js` (`PARAMETROS` y `ADICIONAL_TARIFA`).
+Todos los números están en `frontend/src/lib/reglas.js` (`PARAMETROS` y `ADICIONAL_TARIFA`). Los
+de `PARAMETROS` son los de origen: desde el 02-12-2026 Oficina Central los cambia en
+Configuración, y una reserva conserva los del día en que se registró.
 
 ### Cambios respecto de decisiones anteriores
 
