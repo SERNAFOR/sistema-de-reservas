@@ -18,11 +18,16 @@ Se ingresa como en el aplicativo: **«Ingresar con COIPO IAM»** lleva a la pant
 CONAF, que en la maqueta está **simulada**. Ahí el recuadro «Maqueta · cuentas de prueba»
 completa el usuario de cada perfil; la contraseña de todas es `maqueta`.
 
-| Usuario | Persona |
-|---|---|
-| `mfuentes`, `portiz`, `jpavez` | afiliada, afiliada a plazo fijo y trabajador no afiliado: entran a reservar |
-| `cnunez` | encargada regional de Valparaíso |
-| `pherrera` | Oficina Central |
+| Usuario | Persona ficticia | Perfil |
+|---|---|---|
+| `mfuentes` | María Fuentes Rojas | Afiliada: reserva y postula al sorteo |
+| `portiz` | Paula Ortiz Cárcamo | Afiliada a plazo fijo: reserva (planilla o transferencia) y postula |
+| `jpavez` | Jorge Pavez Contreras | Trabajador no afiliado: reserva y postula |
+| `cnunez` | Carolina Núñez Vidal | Encargada regional de Valparaíso |
+| `pherrera` | Patricia Herrera Muñoz | Oficina Central; la única que ve «Configuración» |
+
+La maqueta no tiene cuenta de prueba para Mantenimiento UIA (en construcción) ni para una cuenta
+sin acceso: un usuario que no esté en la tabla ve «Usuario o contraseña incorrectos».
 
 Jubilados/as y funcionarios/as de otros servicios públicos no tienen cuenta institucional: sus
 reservas las registra la encargada regional u Oficina Central («Reservar para otra persona»).
