@@ -439,6 +439,9 @@ Configuración, y una reserva conserva los del día en que se registró.
 
 ## Por confirmar con Bienestar
 
+Las preguntas para enviar a Bienestar, con lo que hace hoy la maqueta y espacio para la
+respuesta, están en `PREGUNTAS-BIENESTAR.md` (04-12-2026).
+
 - Resolución anual de tarifas 2026 por casa y categoría, con capacidad máxima (Art. 14 y 19).
 - Planilla oficial de inmuebles y fotos reales.
 - Fechas oficiales de temporada alta y ventana de postulación al sorteo (la maqueta ya
