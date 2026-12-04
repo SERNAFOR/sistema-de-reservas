@@ -38,8 +38,6 @@ export const CUENTAS = [
   { username: 'jpavez', sub: 'local-104', nomina: 4, email: 'jorge.pavez@conaf.invalid', role: null, region_id: null, etiqueta: 'Trabajador no afiliado' },
   { username: 'cnunez', sub: 'local-105', nomina: 5, email: 'carolina.nunez@conaf.invalid', role: 'encargado_regional', region_id: '05', etiqueta: 'Encargada regional (Valparaíso)' },
   { username: 'pherrera', sub: 'local-106', nomina: 6, email: 'patricia.herrera@conaf.invalid', role: 'encargado_nacional', region_id: null, etiqueta: 'Oficina Central' },
-  { username: 'dlagos', sub: 'local-107', nomina: 7, email: 'diego.lagos@conaf.invalid', role: 'mantenimiento_uia', region_id: null, etiqueta: 'Mantenimiento UIA' },
-  { username: 'rbravo', sub: 'local-190', nomina: null, email: 'rbravo@conaf.invalid', role: null, region_id: null, etiqueta: 'Cuenta fuera de la nómina (sin acceso)' },
 ]
 
 const CLAVE_ESTADO = 'iam_maqueta_state'

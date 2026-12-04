@@ -57,11 +57,10 @@ test('un jubilado/a no entra, aunque tuviera cuenta', () => {
 
 test('una cuenta fuera de la nómina no entra', () => {
   assert.equal(perfilDeIngreso({ role: null }, null), null)
-  assert.deepEqual(entrar('rbravo'), { error: 'sin_acceso' })
 })
 
 test('cada cuenta de prueba con acceso abre la sesión de su persona', () => {
-  for (const u of ['mfuentes', 'portiz', 'jpavez', 'cnunez', 'pherrera', 'dlagos']) assert.equal(entrar(u).id, idDe(u), u)
+  for (const u of ['mfuentes', 'portiz', 'jpavez', 'cnunez', 'pherrera']) assert.equal(entrar(u).id, idDe(u), u)
 })
 
 test('contraseña o usuario incorrectos: el mismo error, sin código', () => {

@@ -72,11 +72,6 @@ await capturar(p, '01-ingreso')
 await boton(p, 'Ingresar con COIPO IAM').click()
 await p.getByRole('button', { name: /^mfuentes/ }).click()
 await capturar(p, '02-iam')
-// Una cuenta del IAM fuera de la nómina: no entra.
-await p.getByRole('button', { name: /^rbravo/ }).click()
-await boton(p, 'Ingresar').click()
-await p.getByText('Su cuenta no tiene acceso').waitFor()
-await capturar(p, '03-sin-acceso')
 
 // ---------- 2. Solicitante ----------
 await como(p, 'paula', '/')

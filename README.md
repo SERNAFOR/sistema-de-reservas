@@ -23,8 +23,6 @@ completa el usuario de cada perfil; la contraseña de todas es `maqueta`.
 | `mfuentes`, `portiz`, `jpavez` | afiliada, afiliada a plazo fijo y trabajador no afiliado: entran a reservar |
 | `cnunez` | encargada regional de Valparaíso |
 | `pherrera` | Oficina Central |
-| `dlagos` | Mantenimiento UIA (en construcción) |
-| `rbravo` | cuenta fuera de la nómina: no tiene acceso |
 
 Jubilados/as y funcionarios/as de otros servicios públicos no tienen cuenta institucional: sus
 reservas las registra la encargada regional u Oficina Central («Reservar para otra persona»).

@@ -22,6 +22,4 @@ export const PERSONAS = {
   noAfiliado: { usuario: 'jpavez', rut: '44.444.444-4', nombre: 'Jorge Pavez Contreras' },
   encargada: { usuario: 'cnunez', rut: '55.555.555-5', nombre: 'Carolina Núñez Vidal' },
   central: { usuario: 'pherrera', rut: '66.666.666-6', nombre: 'Patricia Herrera Muñoz' },
-  uia: { usuario: 'dlagos', nombre: 'Diego Lagos Mena' },
-  sinAcceso: { usuario: 'rbravo' },
 }
