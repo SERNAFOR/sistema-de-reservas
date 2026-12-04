@@ -124,7 +124,7 @@
     <li>El sistema vuelve a Casas de Veraneo con la sesión abierta, en el inicio de su perfil.</li>
   </ol>
   <figure><img src="capturas/01-ingreso.jpg" alt="Pantalla de ingreso" /><figcaption>Figura 1. Pantalla de ingreso. Desde el pie también se descarga este manual.</figcaption></figure>
-  <figure><img src="capturas/02-iam.jpg" alt="Pantalla del COIPO IAM" /><figcaption>Figura 2. La pantalla del COIPO IAM. En la maqueta está simulada y muestra cuentas de prueba.</figcaption></figure>
+  <figure><img src="capturas/02-iam.jpg" alt="Pantalla del COIPO IAM" /><figcaption>Figura 2. La pantalla del COIPO IAM. En la maqueta está simulada y muestra las cuentas de prueba del punto 10.</figcaption></figure>
   <p>
     El perfil lo da el COIPO IAM: el rol de encargado regional, de Oficina Central o de mantenimiento UIA
     que la cuenta tenga en esta aplicación. Una cuenta sin rol entra a reservar si la nómina dice que es
@@ -472,17 +472,21 @@
   </p>
   <p>
     El COIPO IAM de la maqueta es simulado: no valida cuentas reales. En su pantalla, el recuadro
-    «Maqueta · cuentas de prueba» completa el formulario con una cuenta ficticia de cada perfil; la
+    «Maqueta · cuentas de prueba» completa el formulario con una de estas cuentas ficticias; la
     contraseña de todas es <code>maqueta</code>.
   </p>
   <table>
-    <tr><th style="width:22%">Usuario</th><th>Persona</th></tr>
-    <tr><td>mfuentes</td><td>María Fuentes Rojas, afiliada (RUT 11.111.111-1)</td></tr>
-    <tr><td>portiz</td><td>Paula Ortiz Cárcamo, afiliada a plazo fijo (22.222.222-2)</td></tr>
-    <tr><td>jpavez</td><td>Jorge Pavez Contreras, trabajador no afiliado (44.444.444-4)</td></tr>
-    <tr><td>cnunez</td><td>Carolina Núñez Vidal, encargada regional de Valparaíso (55.555.555-5)</td></tr>
-    <tr><td>pherrera</td><td>Patricia Herrera Muñoz, Oficina Central (66.666.666-6)</td></tr>
+    <tr><th style="width:16%">Usuario</th><th style="width:38%">Persona ficticia</th><th>Perfil</th></tr>
+    <tr><td>mfuentes</td><td>María Fuentes Rojas (RUT 11.111.111-1)</td><td>Afiliada: reserva y postula al sorteo</td></tr>
+    <tr><td>portiz</td><td>Paula Ortiz Cárcamo (22.222.222-2)</td><td>Afiliada a plazo fijo: reserva (planilla o transferencia) y postula</td></tr>
+    <tr><td>jpavez</td><td>Jorge Pavez Contreras (44.444.444-4)</td><td>Trabajador no afiliado: reserva y postula</td></tr>
+    <tr><td>cnunez</td><td>Carolina Núñez Vidal (55.555.555-5)</td><td>Encargada regional de Valparaíso</td></tr>
+    <tr><td>pherrera</td><td>Patricia Herrera Muñoz (66.666.666-6)</td><td>Oficina Central; la única que ve «Configuración»</td></tr>
   </table>
+  <p>
+    La maqueta no tiene cuenta de prueba para Mantenimiento UIA (en construcción) ni para una cuenta
+    sin acceso: un usuario que no esté en la tabla ve «Usuario o contraseña incorrectos».
+  </p>
   <p>
     Hernán Soto Valenzuela (33.333.333-3), afiliado jubilado, no tiene cuenta: se usa en la reserva asistida.
     Son RUT de prueba de Clave Única: ninguna persona real tiene un RUT de esa forma. Los correos de las
