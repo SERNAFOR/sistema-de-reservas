@@ -31,7 +31,7 @@ export function Ingresadas() {
   return (
     <>
       <h1 className="text-2xl font-bold">Ingresadas por mí</h1>
-      <p className="mt-1 max-w-3xl text-[15px] text-tinta-500">
+      <p className="mt-1 max-w-prose text-[15px] text-tinta-500">
         Reservas y postulaciones que usted registró a pedido de las personas, en cualquier región. Abra una reserva para reenviar documentos, desistir a nombre de la persona o ver su historial.
       </p>
 

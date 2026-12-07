@@ -42,6 +42,12 @@
   --color-error-50: #fdeeee;
   --color-error-700: #a32020;
 
+  /* Mapa de calor del sorteo: el tono más intenso y el texto que va sobre él.
+     En el tema oscuro el tope es un verde que deja 4,5:1 al texto claro en toda la
+     escala (con verde-700 la mitad de la escala quedaba en 4,0:1 con cualquier texto). */
+  --color-calor: #185530;
+  --color-sobre-calor: #ffffff;
+
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
 
@@ -88,6 +94,8 @@
   --color-stone-300: #46524b;
   --color-stone-400: #7d8a83;
   --color-stone-500: #9aa5a0;
+  --color-calor: #2d6b47;
+  --color-sobre-calor: #e8eae9;
   color-scheme: dark;
 }
 
@@ -120,6 +128,8 @@
     --color-stone-300: #46524b;
     --color-stone-400: #7d8a83;
     --color-stone-500: #9aa5a0;
+    --color-calor: #2d6b47;
+    --color-sobre-calor: #e8eae9;
     color-scheme: dark;
   }
 }
@@ -137,6 +147,33 @@ body {
   background: var(--color-fondo);
   color: var(--color-tinta-900);
   font-family: var(--font-sans);
+  caret-color: var(--color-verde-700);
+  accent-color: var(--color-verde-700);
+}
+
+/* Lo que dibuja el navegador también lleva la paleta. */
+::selection {
+  background: var(--color-verde-200);
+  color: var(--color-tinta-900);
+}
+
+/* Sin palabras sueltas en la última línea de un párrafo y títulos repartidos
+   en líneas parejas (donde el navegador lo soporta). */
+p,
+li,
+dd,
+figcaption {
+  text-wrap: pretty;
+}
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+/* Cifras de igual ancho en las tablas, para que las columnas se alineen. */
+table {
+  font-variant-numeric: tabular-nums;
 }
 
 /* El salto al contenido: se saca de la vista y vuelve al enfocarlo. */

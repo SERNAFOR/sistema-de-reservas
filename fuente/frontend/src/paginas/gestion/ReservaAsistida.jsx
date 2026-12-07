@@ -55,7 +55,7 @@ export function ReservaAsistida() {
         ← Volver al inicio
       </Link>
       <h1 className="mt-3 text-2xl font-bold">Reservar para otra persona</h1>
-      <p className="mt-1 text-[15px] text-tinta-500">
+      <p className="mt-1 max-w-prose text-[15px] text-tinta-500">
         Para quienes le piden ayuda con la reserva y la única vía para afiliados/as jubilados/as y funcionarios/as de otros servicios públicos, que no ingresan al sistema. Rigen las mismas reglas: disponibilidad, anticipación, una reserva por mes y temporada alta por sorteo. Queda registrado que usted la hizo, por qué vía se la pidieron y con qué respaldo.
       </p>
 
