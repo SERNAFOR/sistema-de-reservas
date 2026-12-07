@@ -57,7 +57,8 @@ async function capturar(p, nombre, { completa = false, elemento = null } = {}) {
 const boton = (p, nombre) => p.getByRole('button', { name: nombre })
 
 /** Llegada y salida en el calendario de la casa o de la reserva (días de diciembre de 2026). */
-async function elegirNoches(p, llegada = 7, salida = 10) {
+// Fechas dentro del plazo para desistir sin costo, para mostrar el caso normal.
+async function elegirNoches(p, llegada = 14, salida = 17) {
   const dia = (d) => p.getByRole('button', { name: new RegExp(`^[a-záéíóú]+ ${d} de diciembre`, 'i') }).first()
   // En la columna angosta de la casa el calendario muestra un solo mes: se avanza a diciembre.
   if (!(await dia(llegada).isVisible())) await p.getByRole('button', { name: 'Mes siguiente' }).first().click()
@@ -117,7 +118,6 @@ await elegirNoches(p, 14, 17)
 await boton(p, 'Continuar').click()
 await boton(p, 'Continuar').click()
 await p.getByRole('radio', { name: /Transferencia electrónica/ }).click()
-await boton(p, 'Entendido, cerrar').click()
 await p.getByRole('radio', { name: 'Por teléfono' }).check()
 await p.getByLabel('Tipo de respaldo').selectOption('correo')
 await p.getByLabel('Referencia').fill('Correo del 24-11, asunto «Reserva de verano»')

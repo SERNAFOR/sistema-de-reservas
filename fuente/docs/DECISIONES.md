@@ -74,6 +74,46 @@ ajuste 1, abajo, queda como historia) y la parte de D9 que lo conservaba en la m
 registrar la aplicación en el IAM (`prompts/15-registrar-en-el-iam.md` de la fábrica). En el
 aplicativo el canje lo hace el backend (patrón BFF) y el token no llega al navegador.
 
+## Diseño: crítica del flujo del solicitante con Impeccable (07-12-2026)
+
+Decisión de Álvaro Zegers (UIA): se corrigen los 33 hallazgos de la crítica de Impeccable al flujo del
+solicitante (portada, casa, reserva, comprobante, Mis reservas y sorteo; puntaje inicial 25/40), con
+prioridad en que las reglas se vean antes de elegir y no como error después.
+
+1. Reglas antes del error. El calendario marca los meses en que la persona ya tiene su reserva del mes
+   (Art. 7) y no deja llegar en ellos; la casa lo avisa arriba. Si para las fechas elegidas ya pasó el
+   plazo para desistir sin costo, la casa lo avisa y la reserva pide reconocer el cargo con una casilla
+   (antes decía «hasta el … no tiene costo» con una fecha ya vencida). El calendario abre en el primer
+   mes con al menos dos días de llegada posibles y se recorre con flechas, Inicio/Fin y RePág/AvPág,
+   con una sola parada de Tab.
+2. Búsqueda por fechas en la portada: llegada y salida opcionales. Con ambas, las casas libres van
+   primero y dicen «Libre en esas fechas»; las reglas que no dependen de la casa (anticipación, mes con
+   reserva, temporada alta) se avisan una vez arriba. Las fechas pasan a la ficha de la casa.
+3. Errores y foco: al intentar avanzar con errores, el foco va al primer campo o aviso con error. Los
+   campos con error quedan con borde rojo, `aria-invalid` y el mensaje asociado; teléfono y correo
+   tienen cada uno su error. Los errores de un campo aparecen al salir de él, no mientras se escribe.
+   El sorteo usa el mismo patrón.
+4. Controles nativos: formas de pago, cuotas y turnos del sorteo son radios reales (flechas y espacio).
+   Desistir usa `<dialog>` modal, que retiene el foco y lo devuelve al botón; al desistir, un aviso dice
+   qué pasó y si hay cargo.
+5. La transferencia ya no abre un cuadro que hay que cerrar: al elegirla, los datos de la cuenta
+   aparecen en la misma página. En el teléfono, el resumen de la reserva va arriba y sin foto.
+6. Reserva: los datos del titular van en una línea dentro de «¿Quiénes van?» (era una tarjeta aparte);
+   «Persona N» pasa a «Acompañante N»; las cuotas dicen en qué meses se descuentan (desde el mes
+   siguiente a la salida, como en «Práctica vigente del llamado»); lo escrito se guarda como borrador
+   en la pestaña (sessionStorage) mientras no se confirme.
+7. Comprobante: bloque «Qué sigue» con el pago, el plazo para desistir y los horarios. Solo dice lo que
+   la maqueta ya sabe.
+8. Textos y nombres: «Sorteos» en el menú y «Sorteos de temporada alta» en la página (eran tres nombres);
+   la tarifa se explica como «Su tarifa, la de los grados …» en la casa y en el sorteo; el encabezado
+   dice «· plazo fijo» cuando corresponde; el turno muestra la fecha primero y el código después;
+   desistir dice «Está dentro del plazo» (tuteo corregido).
+9. En el teléfono, la franja de maqueta de demostración y la de afiliado/a de demostración ocupan una
+   línea; en pantallas anchas conservan el texto completo. «Reiniciar datos de prueba» pide confirmar.
+
+Queda pendiente: enlazar el reglamento en PDF desde la aceptación (no hay copia del reglamento en el
+repositorio).
+
 ## Diseño: revisión y pulido con Impeccable (07-12-2026)
 
 Decisión de Álvaro Zegers (UIA): el diseño de la interfaz se revisa con Impeccable

@@ -1,18 +1,20 @@
-import { useCallback, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, Landmark, Plus, Trash2 } from 'lucide-react'
+import { ArrowLeft, Plus, Trash2 } from 'lucide-react'
 import { REGIONES } from '../../datos/casas.js'
 import { crearReserva, misReservas, obtenerCasa, ocupacionesDe, nochesLiberadas, proximoCodigo, useDatos } from '../../datos/servicio.js'
-import { fechaCorta, fechaLarga, rangoFechas } from '../../lib/fechas.js'
+import { fechaCorta, fechaLarga, nombreMes, primerDiaMes, rangoFechas, sumarMeses } from '../../lib/fechas.js'
 import { pesos, plural } from '../../lib/formato.js'
 import {
   CALIDADES,
   PARAMETROS,
   PARENTESCOS,
   condicionesDeUso,
+  desistimientoConCargo,
   formasDePago,
   glosaTransferencia,
   limiteDesistimiento,
+  mesesSinCupo,
   nochesNoDisponibles,
   noches,
   tarifaPara,
@@ -20,14 +22,23 @@ import {
 } from '../../lib/reglas.js'
 import { Calendario } from '../../componentes/Calendario.jsx'
 import { rutaFoto } from '../../componentes/fotos.js'
-import { Aviso, Boton, Campo, Tarjeta, claseEntrada } from '../../componentes/ui.jsx'
+import { Aviso, Boton, Campo, Tarjeta, claseEntrada, enfocarPrimerError } from '../../componentes/ui.jsx'
 import { useSesion } from '../../componentes/Perfil.jsx'
-import { CuadroTransferencia } from '../../componentes/Transferencia.jsx'
+import { DatosCuenta } from '../../componentes/Transferencia.jsx'
 import { FORMALIZACION_VACIA, erroresFormalizacion, pideRespaldo, registroIngreso } from '../../lib/asistida.js'
 import { Formalizacion } from '../gestion/Formalizacion.jsx'
 
 const PASOS = ['Fechas', 'Quiénes van', 'Pago y confirmación']
 const nombreRegion = (c) => REGIONES.find((r) => r.codigo === c)?.nombre ?? '—'
+
+/** Borrador de la reserva en la pestaña: si la persona sale y vuelve, no pierde lo escrito. */
+function leerBorrador(clave) {
+  try {
+    return JSON.parse(sessionStorage.getItem(clave)) ?? {}
+  } catch {
+    return {}
+  }
+}
 
 /**
  * Reserva en tres pasos. La usa el solicitante para sí mismo y, con `titular`
@@ -46,37 +57,50 @@ export function Reservar({ titular, gestor, casaId, onCambiar }) {
 
   const entrada = p.get('entrada')
   const salida = p.get('salida')
+  const claveBorrador = `coipo_borrador_reserva_${usuario.id}_${casaId ?? params.id}`
+  const [borrador] = useState(() => leerBorrador(claveBorrador))
   const [paso, setPaso] = useState(entrada && salida ? 1 : 0)
-  const [viaja, setViaja] = useState(true)
-  const [aCargo, setACargo] = useState('')
-  const [otros, setOtros] = useState([])
-  const [telefono, setTelefono] = useState(usuario.telefono ?? '')
-  const [correo, setCorreo] = useState(usuario.correo)
+  const [viaja, setViaja] = useState(borrador.viaja ?? true)
+  const [aCargo, setACargo] = useState(borrador.aCargo ?? '')
+  const [otros, setOtros] = useState(borrador.otros ?? [])
+  const [telefono, setTelefono] = useState(borrador.telefono ?? usuario.telefono ?? '')
+  const [correo, setCorreo] = useState(borrador.correo ?? usuario.correo)
   const [perro, setPerro] = useState(false)
   const [credencial, setCredencial] = useState(null)
   const [sanitario, setSanitario] = useState(null)
   const formas = formasDePago(usuario)
-  // Si hay transferencia, nada viene marcado: al elegirla se abre el cuadro con la cuenta.
-  const [pago, setPago] = useState(formas.length === 1 && formas[0] === 'planilla' ? 'planilla' : null)
-  const [cuadro, setCuadro] = useState(false)
-  const [vioCuenta, setVioCuenta] = useState(false)
-  const cerrarCuadro = useCallback(() => {
-    setCuadro(false)
-    setVioCuenta(true)
-  }, [])
-  const [cuotas, setCuotas] = useState(1)
+  // Si hay transferencia, nada viene marcado: la persona elige y ve ahí mismo los datos de la cuenta.
+  const [pago, setPagoBase] = useState(formas.includes(borrador.pago) ? borrador.pago : formas.length === 1 && formas[0] === 'planilla' ? 'planilla' : null)
+  const [cuotas, setCuotas] = useState(borrador.cuotas ?? 1)
   const [autoriza, setAutoriza] = useState(false)
   const [acepta, setAcepta] = useState(false)
+  const [aceptaCargo, setAceptaCargo] = useState(false)
   const [intento, setIntento] = useState(false)
   const [ocupada, setOcupada] = useState(false)
   const [formal, setFormal] = useState(FORMALIZACION_VACIA)
+  // Los errores de un campo se muestran al salir de él (o al intentar avanzar), no mientras se escribe.
+  const [tocados, setTocados] = useState({})
+  const tocar = (k) => setTocados((t) => (t[k] ? t : { ...t, [k]: true }))
+  const formulario = useRef(null)
+  const irAlError = useRef(false)
+
+  useEffect(() => {
+    sessionStorage.setItem(claveBorrador, JSON.stringify({ viaja, aCargo, otros, telefono, correo, pago, cuotas }))
+  }, [claveBorrador, viaja, aCargo, otros, telefono, correo, pago, cuotas])
+
+  useEffect(() => {
+    if (!irAlError.current) return
+    irAlError.current = false
+    enfocarPrimerError(formulario.current)
+  })
 
   if (!casa) return <p>No encontramos esa casa.</p>
 
   const tarifa = tarifaPara(casa, usuario)
   const noDisponibles = nochesNoDisponibles(ocupacionesDe(casa.id))
   const liberadas = nochesLiberadas(casa.id)
-  const erroresFechas = validarFechas({ entrada, salida, noDisponibles, reservasUsuario: misReservas(usuario.id), calidad: usuario.calidad, liberadas })
+  const mias = misReservas(usuario.id)
+  const erroresFechas = validarFechas({ entrada, salida, noDisponibles, reservasUsuario: mias, calidad: usuario.calidad, liberadas })
   const n = noches(entrada, salida)
   const total = tarifa * n
 
@@ -94,27 +118,37 @@ export function Reservar({ titular, gestor, casaId, onCambiar }) {
     edad: o.edad === '' || Number(o.edad) < 0 || Number(o.edad) > 110 ? 'Indique la edad.' : null,
   })
   const otrosConError = otros.some((o) => Object.values(errorOtro(o)).some(Boolean))
-  const contactoError = !/^\S+@\S+\.\S+$/.test(correo)
-    ? 'Escriba un correo válido.'
-    : telefono.replace(/\D/g, '').length < 8
-      ? 'Escriba un teléfono donde ubicarlo durante la estadía.'
-      : null
+  const correoError = !/^\S+@\S+\.\S+$/.test(correo) ? 'Escriba un correo válido, por ejemplo nombre@conaf.cl.' : null
+  const telefonoError = telefono.replace(/\D/g, '').length < 8 ? `Escriba un teléfono donde ${asistida ? 'ubicar a la persona' : 'ubicarlo'} durante la estadía, con al menos 8 dígitos.` : null
+  const mostrar = (k) => intento || tocados[k]
 
-  const pagoValido = pago === 'planilla' ? autoriza || asistida : pago === 'transferencia' ? vioCuenta : false
+  const pagoValido = pago === 'planilla' ? autoriza || asistida : pago === 'transferencia'
   const sinIngreso = asistida && pideRespaldo(usuario.calidad)
   const erroresFormal = asistida ? erroresFormalizacion(formal, usuario.calidad) : {}
   const formalValida = !Object.values(erroresFormal).some(Boolean)
-  const pasoValido = [erroresFechas.length === 0, !excede && !otrosConError && !contactoError && !errorGrupo && !errorPerro, acepta && pagoValido && formalValida]
+  const conCargo = desistimientoConCargo(entrada)
+  const pasoValido = [erroresFechas.length === 0, !excede && !otrosConError && !correoError && !telefonoError && !errorGrupo && !errorPerro, acepta && (!conCargo || aceptaCargo) && pagoValido && formalValida]
   const glosa = glosaTransferencia(casa, proximoCodigo())
-  const elegirTransferencia = () => {
-    setPago('transferencia')
-    setCuadro(true)
+  // Cambiar la forma de pago empieza de nuevo: no se arrastran los errores de la opción anterior.
+  const setPago = (v) => {
+    setPagoBase(v)
+    setIntento(false)
   }
   const limiteDesistir = limiteDesistimiento(entrada ?? '2026-01-01')
+  const primeraCuota = salida ? sumarMeses(primerDiaMes(salida), 1) : null
+  const mesesCuotas = (c) => {
+    const ultima = sumarMeses(primeraCuota, c - 1)
+    if (c === 1) return nombreMes(primeraCuota)
+    const desde = primeraCuota.slice(0, 4) === ultima.slice(0, 4) ? nombreMes(primeraCuota).replace(/ \d+$/, '') : nombreMes(primeraCuota)
+    return `de ${desde} a ${nombreMes(ultima)}`
+  }
 
   function avanzar() {
     setIntento(true)
-    if (!pasoValido[paso]) return
+    if (!pasoValido[paso]) {
+      irAlError.current = true
+      return
+    }
     setIntento(false)
     if (paso < 2) {
       setPaso(paso + 1)
@@ -129,7 +163,7 @@ export function Reservar({ titular, gestor, casaId, onCambiar }) {
       tarifa_noche: tarifa,
       ocupantes: [
         ...(viaja ? [{ nombre: usuario.nombre, parentesco: 'titular' }] : []),
-        ...otros.map((o) => ({ ...o, nombre: o.nombre.trim(), edad: Number(o.edad) })),
+        ...otros.map(({ clave: _clave, ...o }) => ({ ...o, nombre: o.nombre.trim(), edad: Number(o.edad) })),
       ],
       contacto: { telefono, correo },
       titular_viaja: viaja,
@@ -143,8 +177,10 @@ export function Reservar({ titular, gestor, casaId, onCambiar }) {
     })
     if (!codigo) {
       setOcupada(true)
+      irAlError.current = true
       return
     }
+    sessionStorage.removeItem(claveBorrador)
     navegar(asistida ? `/gestion/reserva/${codigo}?nueva=1` : `/reserva/${codigo}?nueva=1`, { replace: !asistida })
   }
 
@@ -185,31 +221,17 @@ export function Reservar({ titular, gestor, casaId, onCambiar }) {
       </ol>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_340px]">
-        <div className="min-w-0 space-y-5">
+        <div className="min-w-0 space-y-5" ref={formulario}>
           {paso === 0 && (
             <Tarjeta className="p-5">
               <h2 className="mb-4 text-lg font-semibold">¿Cuándo quiere ir?</h2>
-              <Calendario noDisponibles={noDisponibles} entrada={entrada} salida={salida} onCambio={cambiarFechas} calidad={usuario.calidad} liberadas={liberadas} />
+              <Calendario noDisponibles={noDisponibles} entrada={entrada} salida={salida} onCambio={cambiarFechas} calidad={usuario.calidad} liberadas={liberadas} mesesSinCupo={mesesSinCupo(mias)} />
               {entrada && salida && erroresFechas.map((e) => <div key={e} className="mt-3"><Aviso tipo="error">{e}</Aviso></div>)}
             </Tarjeta>
           )}
 
           {paso === 1 && (
             <>
-              <Tarjeta className="p-5">
-                <h2 className="text-lg font-semibold">Usuario/a responsable</h2>
-                <dl className="mt-3 grid gap-x-6 gap-y-2 text-[15px] sm:grid-cols-2">
-                  <Dato t="Nombre" v={usuario.nombre} />
-                  <Dato t="RUT" v={usuario.rut} />
-                  <Dato t={usuario.calidad === 'otro_servicio' ? 'Servicio' : 'Rol'} v={usuario.calidad === 'otro_servicio' ? usuario.institucion : usuario.rol} />
-                  <Dato t="Región" v={nombreRegion(usuario.region)} />
-                  <Dato t="Calidad" v={CALIDADES[usuario.calidad] + (usuario.plazo_fijo ? ' · contrato a plazo fijo' : '')} />
-                </dl>
-                <p className="mt-3 text-[13px] text-tinta-500">
-                  {origenDatos(usuario, asistida)}
-                </p>
-              </Tarjeta>
-
               <Tarjeta className="p-5">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h2 className="text-lg font-semibold">¿Quiénes van?</h2>
@@ -219,11 +241,18 @@ export function Reservar({ titular, gestor, casaId, onCambiar }) {
                 </div>
                 <p className="mt-1 text-[13px] text-tinta-500">Incluya a todas las personas que pernoctarán, también niños y niñas (Art. 14).</p>
 
-                <div className="mt-4 rounded-lg border border-borde px-4 py-3">
-                  <p className="font-medium">{usuario.nombre}</p>
-                  <p className="text-sm text-tinta-500">Usuario/a responsable · {asistida ? `pide la reserva por medio de ${gestor.nombre}` : 'hace la solicitud'} y responde por el grupo (Art. 2 a)</p>
+                <div className="mt-4 border-t border-borde pt-4">
+                  <p className="font-medium">
+                    {usuario.nombre} <span className="font-normal text-tinta-500">· usuario/a responsable</span>
+                  </p>
+                  <p className="text-sm text-tinta-500">
+                    {[usuario.rut, usuario.calidad === 'otro_servicio' ? usuario.institucion : usuario.rol, nombreRegion(usuario.region), CALIDADES[usuario.calidad] + (usuario.plazo_fijo ? ', contrato a plazo fijo' : '')].filter(Boolean).join(' · ')}
+                  </p>
+                  <p className="mt-1 text-[13px] text-tinta-500">
+                    {asistida ? `Pide la reserva por medio de ${gestor.nombre}` : 'Hace la solicitud'} y responde por el grupo (Art. 2 a). {origenDatos(usuario, asistida)}
+                  </p>
                   <label className="mt-3 flex cursor-pointer items-center gap-3">
-                    <input type="checkbox" className="size-5 accent-verde-700" checked={viaja} onChange={(e) => setViaja(e.target.checked)} />
+                    <input type="checkbox" className="size-5 shrink-0 accent-verde-700" checked={viaja} onChange={(e) => setViaja(e.target.checked)} />
                     <span className="text-[15px]">{asistida ? 'Viaja' : 'Yo también viajo'}</span>
                   </label>
                 </div>
@@ -246,17 +275,19 @@ export function Reservar({ titular, gestor, casaId, onCambiar }) {
                 )}
 
                 {otros.map((o, i) => {
-                  const err = intento ? errorOtro(o) : {}
-                  const cambiar = (k, v) => setOtros(otros.map((x, j) => (j === i ? { ...x, [k]: v } : x)))
+                  const k = o.clave ?? i
+                  const e0 = errorOtro(o)
+                  const err = { nombre: mostrar(`${k}-nombre`) && e0.nombre, edad: mostrar(`${k}-edad`) && e0.edad }
+                  const cambiar = (c, v) => setOtros(otros.map((x, j) => (j === i ? { ...x, [c]: v } : x)))
                   return (
-                    <fieldset key={i} className="mt-4 rounded-lg border border-borde p-4">
-                      <legend className="px-1 text-sm font-semibold text-tinta-700">Persona {i + 1}</legend>
-                      <div className="grid gap-3 sm:grid-cols-[1fr_90px_1fr]">
-                        <Campo etiqueta="Nombre y apellido" error={err.nombre}>
-                          <input className={claseEntrada} value={o.nombre} onChange={(e) => cambiar('nombre', e.target.value)} autoComplete="off" />
+                    <fieldset key={k} className="mt-5 border-t border-borde pt-4">
+                      <legend className="float-left mb-3 w-full text-sm font-semibold text-tinta-700">Acompañante {i + 1}</legend>
+                      <div className="clear-both grid gap-3 sm:grid-cols-[1fr_110px_1fr]">
+                        <Campo etiqueta="Nombre y apellido" error={err.nombre || null}>
+                          <input className={claseEntrada} value={o.nombre} onChange={(e) => cambiar('nombre', e.target.value)} onBlur={() => tocar(`${k}-nombre`)} autoComplete="off" />
                         </Campo>
-                        <Campo etiqueta="Edad" error={err.edad}>
-                          <input className={claseEntrada} type="number" min="0" max="110" value={o.edad} onChange={(e) => cambiar('edad', e.target.value)} />
+                        <Campo etiqueta="Edad" error={err.edad || null}>
+                          <input className={claseEntrada} type="number" min="0" max="110" value={o.edad} onChange={(e) => cambiar('edad', e.target.value)} onBlur={() => tocar(`${k}-edad`)} />
                         </Campo>
                         <Campo etiqueta="Relación">
                           <select className={claseEntrada} value={o.parentesco} onChange={(e) => cambiar('parentesco', e.target.value)}>
@@ -269,21 +300,21 @@ export function Reservar({ titular, gestor, casaId, onCambiar }) {
                         </Campo>
                       </div>
                       <button type="button" onClick={() => setOtros(otros.filter((_, j) => j !== i))} className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-error-700 hover:underline">
-                        <Trash2 className="size-4" aria-hidden /> Quitar
+                        <Trash2 className="size-4" aria-hidden /> Quitar a acompañante {i + 1}
                       </button>
                     </fieldset>
                   )
                 })}
 
-                <Boton variante="secundario" className="mt-4" disabled={personas >= casa.capacidad} onClick={() => setOtros([...otros, { nombre: '', edad: '', parentesco: 'familiar' }])}>
-                  <Plus className="size-4" aria-hidden /> Agregar persona
+                <Boton variante="secundario" className="mt-4" disabled={personas >= casa.capacidad} onClick={() => setOtros([...otros, { clave: `${Date.now()}-${otros.length}`, nombre: '', edad: '', parentesco: 'familiar' }])}>
+                  <Plus className="size-4" aria-hidden /> Agregar acompañante
                 </Boton>
                 {excede && <div className="mt-3"><Aviso tipo="error">La casa admite hasta {casa.capacidad} personas. Quite a alguien para continuar.</Aviso></div>}
 
                 {intento && errorGrupo && <div className="mt-3"><Aviso tipo="error">{errorGrupo}</Aviso></div>}
 
                 <label className="mt-5 flex cursor-pointer items-start gap-3">
-                  <input type="checkbox" className="mt-0.5 size-5 accent-verde-700" checked={perro} onChange={(e) => setPerro(e.target.checked)} />
+                  <input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-verde-700" checked={perro} onChange={(e) => setPerro(e.target.checked)} />
                   <span className="text-[15px]">Viaja un perro de asistencia (Ley 20.422)</span>
                 </label>
                 {perro && (
@@ -304,7 +335,7 @@ export function Reservar({ titular, gestor, casaId, onCambiar }) {
                       <Adjunto etiqueta="Certificado sanitario vigente" archivo={sanitario} onCambio={setSanitario} />
                     </div>
                     <p className="mt-2 text-[13px] text-tinta-500">PDF o imagen, hasta 5 MB cada uno. Los revisa la encargada regional.</p>
-                    {intento && errorPerro && <p className="mt-2 text-sm text-error-700">{errorPerro}</p>}
+                    {intento && errorPerro && <p className="mt-2 text-sm text-error-700" role="alert">{errorPerro}</p>}
                   </div>
                 )}
               </Tarjeta>
@@ -312,14 +343,13 @@ export function Reservar({ titular, gestor, casaId, onCambiar }) {
               <Tarjeta className="p-5">
                 <h2 className="text-lg font-semibold">Contacto durante la estadía</h2>
                 <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                  <Campo etiqueta="Teléfono">
-                    <input className={claseEntrada} type="tel" value={telefono} onChange={(e) => setTelefono(e.target.value)} autoComplete="tel" />
+                  <Campo etiqueta="Teléfono" error={mostrar('telefono') ? telefonoError : null}>
+                    <input className={claseEntrada} type="tel" value={telefono} onChange={(e) => setTelefono(e.target.value)} onBlur={() => tocar('telefono')} autoComplete="tel" />
                   </Campo>
-                  <Campo etiqueta="Correo" ayuda={asistida ? 'Aquí se envían la confirmación y los avisos de la reserva.' : 'Aquí le avisaremos la confirmación.'}>
-                    <input className={claseEntrada} type="email" value={correo} onChange={(e) => setCorreo(e.target.value)} autoComplete="email" />
+                  <Campo etiqueta="Correo" ayuda={asistida ? 'Aquí se envían la confirmación y los avisos de la reserva.' : 'Aquí le avisaremos la confirmación.'} error={mostrar('correo') ? correoError : null}>
+                    <input className={claseEntrada} type="email" value={correo} onChange={(e) => setCorreo(e.target.value)} onBlur={() => tocar('correo')} autoComplete="email" />
                   </Campo>
                 </div>
-                {intento && contactoError && <div className="mt-3"><Aviso tipo="error">{contactoError}</Aviso></div>}
               </Tarjeta>
             </>
           )}
@@ -340,32 +370,38 @@ export function Reservar({ titular, gestor, casaId, onCambiar }) {
                       ? 'Con contrato a plazo fijo puede elegir descuento por planilla o transferencia.'
                       : 'Como funcionario/a de CONAF, paga con descuento por planilla.'}
                 </p>
-                <div className="mt-4 grid gap-3" role="radiogroup" aria-label="Forma de pago">
+                <fieldset className="mt-4 grid gap-3">
+                  <legend className="sr-only">Forma de pago</legend>
                   {formas.includes('planilla') && (
-                    <OpcionPago activa={pago === 'planilla'} onClick={() => setPago('planilla')} titulo="Descuento por planilla" detalle="Se descuenta de su remuneración.">
+                    <OpcionPago valor="planilla" activa={pago === 'planilla'} onElegir={setPago} titulo="Descuento por planilla" detalle="Se descuenta de su remuneración.">
                       {pago === 'planilla' && (
-                        <div onClick={(e) => e.stopPropagation()}>
-                          <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label="Número de cuotas">
-                            {Array.from({ length: PARAMETROS.cuotas_maximas_planilla }, (_, i) => i + 1).map((c) => (
-                              <button
-                                key={c}
-                                type="button"
-                                role="radio"
-                                aria-checked={cuotas === c}
-                                onClick={() => setCuotas(c)}
-                                className={`rounded-lg px-3 py-2 text-sm ring-1 ring-inset ${cuotas === c ? 'bg-verde-700 font-semibold text-white ring-verde-700' : 'bg-white text-tinta-700 ring-borde hover:bg-stone-50'}`}
-                              >
-                                {c === 1 ? `1 cuota de ${pesos(total)}` : `${c} cuotas de ${pesos(total / c)}`}
-                              </button>
-                            ))}
-                          </div>
+                        <div>
+                          <fieldset className="mt-3">
+                            <legend className="mb-2 text-sm font-medium text-tinta-700">Número de cuotas</legend>
+                            <div className="flex flex-wrap gap-2">
+                              {Array.from({ length: PARAMETROS.cuotas_maximas_planilla }, (_, i) => i + 1).map((c) => (
+                                <label
+                                  key={c}
+                                  className="relative cursor-pointer rounded-lg bg-white px-3 py-2 text-sm text-tinta-700 ring-1 ring-inset ring-borde hover:bg-stone-50 has-[:checked]:bg-verde-700 has-[:checked]:font-semibold has-[:checked]:text-white has-[:checked]:ring-verde-700 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-verde-600"
+                                >
+                                  <input type="radio" name="cuotas" className="absolute inset-0 size-full cursor-pointer appearance-none rounded-lg opacity-0" checked={cuotas === c} onChange={() => setCuotas(c)} />
+                                  {c === 1 ? `1 cuota de ${pesos(total)}` : `${c} cuotas de ${pesos(Math.ceil(total / c))}`}
+                                </label>
+                              ))}
+                            </div>
+                            {primeraCuota && (
+                              <p className="mt-2 text-[13px] text-tinta-500">
+                                Se descuenta{cuotas > 1 ? 'n' : ''} {cuotas === 1 ? 'en la remuneración de' : 'en las remuneraciones'} {mesesCuotas(cuotas)}, a partir del mes siguiente a la salida.
+                              </p>
+                            )}
+                          </fieldset>
                           {asistida ? (
-                            <p className="mt-3 rounded-lg bg-white p-3 text-[15px] ring-1 ring-borde">
+                            <p className="mt-3 rounded-lg bg-white p-3 text-[15px]">
                               {usuario.nombre} autorizará el descuento de <strong>{pesos(total)}</strong> en {plural(cuotas, 'cuota', 'cuotas')} con el enlace que recibirá por correo.
                             </p>
                           ) : (
-                          <label className="mt-3 flex cursor-pointer items-start gap-3 rounded-lg bg-white p-3 ring-1 ring-borde">
-                            <input type="checkbox" className="mt-0.5 size-5 accent-verde-700" checked={autoriza} onChange={(e) => setAutoriza(e.target.checked)} />
+                          <label className="mt-3 flex cursor-pointer items-start gap-3 rounded-lg bg-white p-3">
+                            <input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-verde-700" checked={autoriza} onChange={(e) => setAutoriza(e.target.checked)} aria-invalid={intento && !autoriza ? true : undefined} />
                             <span className="text-[15px]">
                               Autorizo el descuento por planilla de <strong>{pesos(total)}</strong> en {plural(cuotas, 'cuota', 'cuotas')}, más los cargos que correspondan según el reglamento (Anexo A).
                             </span>
@@ -377,19 +413,18 @@ export function Reservar({ titular, gestor, casaId, onCambiar }) {
                     </OpcionPago>
                   )}
                   {formas.includes('transferencia') && (
-                    <OpcionPago activa={pago === 'transferencia'} onClick={elegirTransferencia} titulo="Transferencia electrónica" detalle="Antes de llegar, a la cuenta corriente de CONAF.">
-                      {pago === 'transferencia' && vioCuenta && (
-                        <div onClick={(e) => e.stopPropagation()} className="mt-3 rounded-lg bg-white p-3 text-[15px] ring-1 ring-borde">
-                          <span className="text-[13px] text-tinta-500">{asistida ? 'Glosa de la transferencia' : 'Glosa de su transferencia'}</span>
-                          <span className="block font-semibold text-verde-800">{glosa}</span>
-                          <button type="button" onClick={() => setCuadro(true)} className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-verde-700 hover:underline">
-                            <Landmark className="size-4" aria-hidden /> Ver datos de la cuenta
-                          </button>
+                    <OpcionPago valor="transferencia" activa={pago === 'transferencia'} onElegir={setPago} titulo="Transferencia electrónica" detalle="Antes de llegar, a la cuenta corriente de CONAF.">
+                      {pago === 'transferencia' && (
+                        <div className="mt-3">
+                          <p className="mb-2 text-[15px] text-tinta-700">
+                            Transfiera <strong>{pesos(total)}</strong> antes de {asistida ? 'la llegada' : 'su llegada'} a esta cuenta. Escriba la glosa tal como aparece: así Bienestar identifica el pago. Los datos también quedan en el comprobante.
+                          </p>
+                          <DatosCuenta monto={total} glosa={glosa} />
                         </div>
                       )}
                     </OpcionPago>
                   )}
-                </div>
+                </fieldset>
                 {intento && !pago && <div className="mt-3"><Aviso tipo="error">Elija una forma de pago.</Aviso></div>}
               </Tarjeta>
 
@@ -405,10 +440,24 @@ export function Reservar({ titular, gestor, casaId, onCambiar }) {
                   ) : (
                     <li>Si las fechas siguen disponibles, la reserva queda <strong>confirmada al instante</strong> y {asistida ? 'se envían' : 'le enviamos'} el comprobante y el acta de entrega por correo.</li>
                   )}
-                  <li>
-                    Si {asistida ? 'la persona desiste' : 'desiste'} <strong>hasta el {fechaCorta(limiteDesistir, true)}</strong> ({PARAMETROS.aviso_desistimiento_dias_habiles} días hábiles antes de la llegada) no tiene costo. Después, o si no se presenta, se paga la estadía completa ({pesos(total)}), salvo fuerza mayor acreditada.
-                  </li>
+                  {!conCargo && (
+                    <li>
+                      Si {asistida ? 'la persona desiste' : 'desiste'} <strong>hasta el {fechaCorta(limiteDesistir, true)}</strong> ({PARAMETROS.aviso_desistimiento_dias_habiles} días hábiles antes de la llegada) no tiene costo. Después, o si no se presenta, se paga la estadía completa ({pesos(total)}), salvo fuerza mayor acreditada.
+                    </li>
+                  )}
                 </ul>
+                {conCargo && (
+                  <div className="mt-3 space-y-3">
+                    <Aviso>
+                      <strong className="font-semibold">Esta reserva ya no se puede desistir sin costo.</strong> El plazo vencía el {fechaCorta(limiteDesistir, true)} ({PARAMETROS.aviso_desistimiento_dias_habiles} días hábiles antes de la llegada). Si {asistida ? 'la persona desiste' : 'desiste'} o no se presenta, se paga la estadía completa ({pesos(total)}), salvo fuerza mayor acreditada.
+                    </Aviso>
+                    <label className="flex cursor-pointer items-start gap-3">
+                      <input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-verde-700" checked={aceptaCargo} onChange={(e) => setAceptaCargo(e.target.checked)} aria-invalid={intento && !aceptaCargo ? true : undefined} />
+                      <span className="text-[15px]">{asistida ? `${usuario.nombre} sabe que, si desiste o no se presenta, paga ${pesos(total)}.` : `Entiendo que, si desisto o no me presento, pago ${pesos(total)}.`}</span>
+                    </label>
+                    {intento && !aceptaCargo && <Aviso tipo="error">Confirme que conoce el cargo por desistir para continuar.</Aviso>}
+                  </div>
+                )}
                 <details className="mt-3 rounded-lg bg-stone-50 px-4 py-3">
                   <summary className="cursor-pointer text-[15px] font-medium text-verde-800">Condiciones de uso de la casa</summary>
                   <ul className="mt-2 list-disc space-y-1 pl-5 text-[15px] text-tinta-700">
@@ -418,7 +467,7 @@ export function Reservar({ titular, gestor, casaId, onCambiar }) {
                   </ul>
                 </details>
                 <label className="mt-4 flex cursor-pointer items-start gap-3">
-                  <input type="checkbox" className="mt-0.5 size-5 accent-verde-700" checked={acepta} onChange={(e) => setAcepta(e.target.checked)} />
+                  <input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-verde-700" checked={acepta} onChange={(e) => setAcepta(e.target.checked)} aria-invalid={intento && !acepta ? true : undefined} />
                   <span className="text-[15px]">
                     {declaracion({ asistida, sinIngreso, nombre: usuario.nombre, correo, planilla: pago === 'planilla' })}
                   </span>
@@ -443,9 +492,9 @@ export function Reservar({ titular, gestor, casaId, onCambiar }) {
           </div>
         </div>
 
-        <aside className="lg:sticky lg:top-4 lg:self-start">
+        <aside className="order-first lg:sticky lg:top-4 lg:order-none lg:self-start" aria-label="Resumen de la reserva">
           <Tarjeta className="overflow-hidden">
-            <img src={rutaFoto(casa.fotos[0])} alt="" className="aspect-[16/9] w-full object-cover" />
+            <img src={rutaFoto(casa.fotos[0])} alt="" className="hidden aspect-[16/9] w-full object-cover lg:block" />
             <div className="p-4">
               <p className="font-semibold">{casa.nombre}</p>
               {entrada && salida ? (
@@ -468,7 +517,6 @@ export function Reservar({ titular, gestor, casaId, onCambiar }) {
           </Tarjeta>
         </aside>
       </div>
-      {cuadro && <CuadroTransferencia monto={total} glosa={glosa} plazo="antes de su llegada" onCerrar={cerrarCuadro} />}
     </>
   )
 }
@@ -496,25 +544,17 @@ function Dato({ t, v }) {
   )
 }
 
-function OpcionPago({ activa, onClick, titulo, detalle, children }) {
+/** Una forma de pago: radio nativo (flechas y espacio funcionan solos) y, si está elegida, su detalle. */
+function OpcionPago({ valor, activa, onElegir, titulo, detalle, children }) {
   return (
-    <div
-      role="radio"
-      aria-checked={activa}
-      tabIndex={0}
-      onClick={onClick}
-      onKeyDown={(e) => (e.key === ' ' || e.key === 'Enter') && e.target === e.currentTarget && (e.preventDefault(), onClick())}
-      className={`cursor-pointer rounded-lg p-4 ring-inset ${activa ? 'bg-verde-50 ring-2 ring-verde-600' : 'bg-white ring-1 ring-borde hover:bg-stone-50'}`}
-    >
-      <span className="flex items-center gap-3">
-        <span className={`grid size-5 shrink-0 place-items-center rounded-full ring-2 ${activa ? 'ring-verde-700' : 'ring-stone-300'}`}>
-          {activa && <span className="size-2.5 rounded-full bg-verde-700" />}
-        </span>
+    <div className={`rounded-lg p-4 ring-inset ${activa ? 'bg-verde-50 ring-2 ring-verde-600' : 'bg-white ring-1 ring-borde hover:bg-stone-50'}`}>
+      <label className="flex cursor-pointer items-center gap-3">
+        <input type="radio" name="forma-pago" value={valor} className="size-5 shrink-0 accent-verde-700" checked={activa} onChange={() => onElegir(valor)} />
         <span>
           <span className="block font-semibold">{titulo}</span>
           <span className="block text-sm text-tinta-500">{detalle}</span>
         </span>
-      </span>
+      </label>
       {children}
     </div>
   )

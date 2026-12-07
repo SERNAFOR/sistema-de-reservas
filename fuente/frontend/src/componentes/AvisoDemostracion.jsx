@@ -23,10 +23,12 @@ export function AvisoDemostracion() {
     <div className="border-b border-amber-500 bg-amber-400">
       <p className="mx-auto flex max-w-6xl items-start gap-2 px-4 py-2 text-sm text-amber-950">
         <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+        {/* En el teléfono, una línea: el texto completo ocupaba un tercio de la pantalla. */}
         <span>
-          <strong>Maqueta de demostración.</strong> Las personas y reservas que aparecen son ficticias y se
+          <strong>Maqueta de demostración.</strong> <span className="sm:hidden">Datos ficticios: nada aquí es una reserva real.</span>
+          <span className="hidden sm:inline">Las personas y reservas que aparecen son ficticias y se
           guardan solo en este navegador. Nada de lo que se haga en esta pantalla constituye una reserva ni
-          tiene valor operativo ante el Servicio de Bienestar CONAF.
+          tiene valor operativo ante el Servicio de Bienestar CONAF.</span>
         </span>
       </p>
     </div>

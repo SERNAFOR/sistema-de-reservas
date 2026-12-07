@@ -1,3 +1,4 @@
+import { Children, cloneElement, isValidElement, useId } from 'react'
 import { Link } from 'react-router-dom'
 import { ESTADOS } from '../lib/reglas.js'
 
@@ -39,19 +40,43 @@ export function Aviso({ tipo = 'alerta', children }) {
   return <div className={`rounded-lg px-4 py-3 text-[15px] leading-snug ${c}`} role={tipo === 'error' ? 'alert' : 'status'}>{children}</div>
 }
 
+/**
+ * Etiqueta, control y nota. Con `error`, el control queda marcado como inválido (borde rojo y
+ * aria-invalid) y el mensaje se le asocia con aria-describedby, para que el lector de pantalla
+ * lo lea al llegar al campo.
+ */
 export function Campo({ etiqueta, ayuda, error, children, className = '' }) {
+  const id = useId()
+  const nota = error || ayuda
+  const control =
+    Children.count(children) === 1 && isValidElement(children) && typeof children.type === 'string'
+      ? cloneElement(children, { 'aria-invalid': error ? true : undefined, 'aria-describedby': nota ? id : undefined })
+      : children
   return (
     <label className={`block ${className}`}>
       <span className="mb-1 block text-sm font-medium text-tinta-700">{etiqueta}</span>
-      {children}
-      {error ? <span className="mt-1 block text-sm text-error-700">{error}</span> : ayuda ? <span className="mt-1 block text-sm text-tinta-500">{ayuda}</span> : null}
+      {control}
+      {nota && (
+        <span id={id} className={`mt-1 block text-sm ${error ? 'text-error-700' : 'text-tinta-500'}`}>
+          {nota}
+        </span>
+      )}
     </label>
   )
 }
 
+/** Lleva el foco al primer campo con error (o al primer aviso de error) dentro de `raiz` y lo deja a la vista. */
+export function enfocarPrimerError(raiz) {
+  const el = raiz?.querySelector('[aria-invalid="true"], [role="alert"]')
+  if (!el) return
+  if (!el.matches('input, select, textarea, button')) el.tabIndex = -1
+  el.scrollIntoView({ block: 'center' })
+  el.focus({ preventScroll: true })
+}
+
 /** Selector de filtro de ancho propio (no ocupa toda la fila). */
 export const claseFiltro =
-  'block min-h-11 rounded-lg border border-control bg-white px-3 text-[15px] text-tinta-900 focus:border-verde-600'
+  'block min-h-11 rounded-lg border border-control bg-white px-3 text-[15px] text-tinta-900 focus:border-verde-600 aria-invalid:border-error-700'
 
 export const claseEntrada =
-  'block min-h-11 w-full rounded-lg border border-control bg-white px-3 text-[15px] text-tinta-900 placeholder:text-tinta-400 focus:border-verde-600'
+  'block min-h-11 w-full rounded-lg border border-control bg-white px-3 text-[15px] text-tinta-900 placeholder:text-tinta-400 focus:border-verde-600 aria-invalid:border-error-700'

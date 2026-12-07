@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { CheckCircle2, Ticket } from 'lucide-react'
 import { REGIONES } from '../../datos/casas.js'
@@ -9,7 +9,7 @@ import { PARAMETROS, TRAMOS, formasDePago, tarifaPara, tramoDe } from '../../lib
 import { HORAS_OFERTA, codigoTurno, inicioTemporada, nochesTurno, nombreDia } from '../../lib/sorteo.js'
 import { rutaFoto } from '../../componentes/fotos.js'
 import { ResumenCalendarios, TarjetaPostulacion, salidaTurno } from '../../componentes/Postulacion.jsx'
-import { Aviso, Boton, Campo, Tarjeta, claseEntrada } from '../../componentes/ui.jsx'
+import { Aviso, Boton, Campo, Tarjeta, claseEntrada, enfocarPrimerError } from '../../componentes/ui.jsx'
 import { useSesion } from '../../componentes/Perfil.jsx'
 import { postularAPedido } from '../../datos/asistida.js'
 import { FORMALIZACION_VACIA, erroresFormalizacion } from '../../lib/asistida.js'
@@ -30,7 +30,7 @@ export function Sorteo() {
   if (!s)
     return (
       <>
-        <h1 className="text-2xl font-bold text-tinta-900 sm:text-[28px]">Temporadas</h1>
+        <h1 className="text-2xl font-bold text-tinta-900 sm:text-[28px]">Sorteos de temporada alta</h1>
         <ListaTemporadas />
         <p className="mt-6">No hay un sorteo de temporada alta en curso.</p>
       </>
@@ -38,11 +38,12 @@ export function Sorteo() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold text-tinta-900 sm:text-[28px]">Temporadas</h1>
+      <h1 className="text-2xl font-bold text-tinta-900 sm:text-[28px]">Sorteos de temporada alta</h1>
       <ListaTemporadas actual={s.id} />
-      <h2 className="mt-8 text-xl font-bold text-tinta-900">Sorteo · {s.nombre}</h2>
-      <p className="mt-1 max-w-prose text-[15px] text-tinta-500">
-        En temporada alta las casas no se reservan directo: se asignan por sorteo entre quienes postulan (Art. 6). <ResumenCalendarios temporada={s.temporada} />
+      <h2 className="mt-8 text-xl font-bold text-tinta-900">{s.nombre}</h2>
+      <p className="mt-1 max-w-prose text-[15px] text-tinta-500">En temporada alta las casas se asignan por sorteo entre quienes postulan, no por reserva directa (Art. 6).</p>
+      <p className="mt-1 max-w-prose text-[13px] text-tinta-500">
+        <ResumenCalendarios temporada={s.temporada} />
       </p>
 
       <ul className="mt-4 grid gap-2 text-[15px] text-tinta-700 sm:grid-cols-3">
@@ -124,6 +125,13 @@ export function Formulario({ sorteo: s, usuario, condicion, onListo, gestor }) {
   const [acepta, setAcepta] = useState(false)
   const [intento, setIntento] = useState(false)
   const [error, setError] = useState(null)
+  const raiz = useRef(null)
+  const irAlError = useRef(false)
+  useEffect(() => {
+    if (!irAlError.current) return
+    irAlError.current = false
+    enfocarPrimerError(raiz.current)
+  })
 
   const casa = casas.find((c) => String(c.id) === casaId)
   const dem = demanda()
@@ -141,7 +149,8 @@ export function Formulario({ sorteo: s, usuario, condicion, onListo, gestor }) {
     turno: !turno && 'Elija un turno.',
     personas: casa && (personas < 1 || personas > casa.capacidad) && `La casa admite hasta ${casa.capacidad} personas.`,
     pago: !pago ? 'Elija una forma de pago.' : pago === 'planilla' && !autoriza ? 'Debe autorizar el descuento si se adjudica el turno.' : null,
-    contacto: !/^\S+@\S+\.\S+$/.test(correo) ? 'Escriba un correo válido.' : telefono.replace(/\D/g, '').length < 8 ? 'Escriba un teléfono de contacto.' : null,
+    correo: !/^\S+@\S+\.\S+$/.test(correo) && 'Escriba un correo válido, por ejemplo nombre@conaf.cl.',
+    telefono: telefono.replace(/\D/g, '').length < 8 && 'Escriba un teléfono de contacto, con al menos 8 dígitos.',
     acepta: !acepta && (gestor ? 'Debe declarar que la persona pidió postular.' : 'Debe aceptar el reglamento.'),
   }
   const erroresFormal = gestor ? erroresFormalizacion(formal, usuario.calidad) : {}
@@ -150,7 +159,12 @@ export function Formulario({ sorteo: s, usuario, condicion, onListo, gestor }) {
 
   function enviar() {
     setIntento(true)
-    if (!valido) return
+    if (!valido) {
+      // El contacto con error se abre para poder corregirlo ahí mismo.
+      if (errores.correo || errores.telefono) setEditarContacto(true)
+      irAlError.current = true
+      return
+    }
     const datos = {
       usuario,
       casa_id: casa.id,
@@ -160,18 +174,27 @@ export function Formulario({ sorteo: s, usuario, condicion, onListo, gestor }) {
       contacto: { correo, telefono },
     }
     const r = gestor ? postularAPedido(datos, formal, gestor) : postular(datos)
-    if (r.error) setError(r.error)
-    else {
+    if (r.error) {
+      setError(r.error)
+      irAlError.current = true
+    } else {
       window.scrollTo({ top: 0 })
       onListo(r.codigo)
     }
   }
 
-  const err = (k) => intento && errores[k] && <p className="mt-2 text-sm text-error-700">{errores[k]}</p>
+  const err = (k) =>
+    intento &&
+    errores[k] && (
+      <div className="mt-3">
+        <Aviso tipo="error">{errores[k]}</Aviso>
+      </div>
+    )
+  const errCampo = (k) => (intento && errores[k]) || null
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
-      <div className="min-w-0 space-y-5">
+      <div className="min-w-0 space-y-5" ref={raiz}>
         <Aviso tipo={condicion.prioridad ? 'info' : 'alerta'}>
           Postulación abierta hasta el <strong>{fechaLarga(s.postulacion.hasta)}</strong>. {textoPrioridad(condicion, Boolean(gestor))}
         </Aviso>
@@ -201,7 +224,7 @@ export function Formulario({ sorteo: s, usuario, condicion, onListo, gestor }) {
                 ))}
               </select>
             </Campo>
-            <Campo etiqueta="Casa">
+            <Campo etiqueta="Casa" error={errCampo('casa')}>
               <select
                 className={claseEntrada}
                 value={casaId}
@@ -219,7 +242,6 @@ export function Formulario({ sorteo: s, usuario, condicion, onListo, gestor }) {
               </select>
             </Campo>
           </div>
-          {err('casa')}
         </Tarjeta>
 
         <Tarjeta className="p-5">
@@ -230,28 +252,27 @@ export function Formulario({ sorteo: s, usuario, condicion, onListo, gestor }) {
           {!casa ? (
             <p className="mt-3 text-[15px] text-tinta-500">Elija primero una casa.</p>
           ) : (
-            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4" role="radiogroup" aria-label="Turno">
-              {turnos.map((t) => {
-                const n = dem[`${casa.id}|${t.entrada}`] ?? 0
-                const activo = turno === t.entrada
-                return (
-                  <button
-                    key={t.entrada}
-                    type="button"
-                    role="radio"
-                    aria-checked={activo}
-                    onClick={() => setTurno(t.entrada)}
-                    className={`rounded-lg p-3 text-left ring-inset ${activo ? 'bg-verde-50 ring-2 ring-verde-600' : 'bg-white ring-1 ring-borde hover:bg-stone-50'}`}
-                  >
-                    <span className="block text-[13px] text-tinta-500">
-                      {codigoTurno(t)} · {nombreDia(t.entrada)} a {nombreDia(t.salida)}
-                    </span>
-                    <span className="block font-semibold">{rangoFechas(t.entrada, t.salida)}</span>
-                    <span className={`block text-[13px] ${n ? 'text-alerta-700' : 'text-verde-700'}`}>{n ? plural(n, 'postulante', 'postulantes') : 'Sin postulantes'}</span>
-                  </button>
-                )
-              })}
-            </div>
+            <fieldset className="mt-3">
+              <legend className="sr-only">Turno</legend>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {turnos.map((t) => {
+                  const n = dem[`${casa.id}|${t.entrada}`] ?? 0
+                  return (
+                    <label
+                      key={t.entrada}
+                      className="relative cursor-pointer rounded-lg bg-white p-3 ring-1 ring-inset ring-borde hover:bg-stone-50 has-[:checked]:bg-verde-50 has-[:checked]:ring-2 has-[:checked]:ring-verde-600 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-verde-600"
+                    >
+                      <input type="radio" name="turno" className="absolute inset-0 size-full cursor-pointer appearance-none rounded-lg opacity-0" checked={turno === t.entrada} onChange={() => setTurno(t.entrada)} />
+                      <span className="block font-semibold">{rangoFechas(t.entrada, t.salida)}</span>
+                      <span className="block text-[13px] text-tinta-500">
+                        {nombreDia(t.entrada)} a {nombreDia(t.salida)} · turno {codigoTurno(t)}
+                      </span>
+                      <span className={`block text-[13px] ${n ? 'text-alerta-700' : 'text-verde-700'}`}>{n ? plural(n, 'postulante', 'postulantes') : 'Sin postulantes'}</span>
+                    </label>
+                  )
+                })}
+              </div>
+            </fieldset>
           )}
           {err('turno')}
         </Tarjeta>
@@ -259,7 +280,7 @@ export function Formulario({ sorteo: s, usuario, condicion, onListo, gestor }) {
         <Tarjeta className="p-5">
           <h2 className="text-lg font-semibold">3. Personas y contacto</h2>
           <div className="mt-3 grid gap-3 sm:grid-cols-[140px_1fr]">
-            <Campo etiqueta="Personas" ayuda={casa ? `Máximo ${casa.capacidad}, con usted` : 'Con usted'}>
+            <Campo etiqueta="Personas" ayuda={casa ? `Máximo ${casa.capacidad}, con usted` : 'Con usted'} error={errCampo('personas')}>
               <input type="number" min="1" max={casa?.capacidad ?? 10} className={claseEntrada} value={personas} onChange={(e) => setPersonas(Number(e.target.value))} />
             </Campo>
             {!editarContacto && (
@@ -274,33 +295,33 @@ export function Formulario({ sorteo: s, usuario, condicion, onListo, gestor }) {
           </div>
           {editarContacto && (
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
-              <Campo etiqueta="Correo" ayuda="Aquí le avisaremos el resultado.">
+              <Campo etiqueta="Correo" ayuda="Aquí le avisaremos el resultado." error={errCampo('correo')}>
                 <input type="email" className={claseEntrada} value={correo} onChange={(e) => setCorreo(e.target.value)} autoComplete="email" />
               </Campo>
-              <Campo etiqueta="Teléfono">
+"              <Campo etiqueta="Teléfono" error={errCampo('telefono')}>
                 <input type="tel" className={claseEntrada} value={telefono} onChange={(e) => setTelefono(e.target.value)} autoComplete="tel" />
               </Campo>
             </div>
           )}
-          {err('personas')}
-          {err('contacto')}
           <p className="mt-3 text-[13px] text-tinta-500">Si se adjudica el turno, podrá indicar los nombres de quienes viajan antes de llegar (Art. 14).</p>
         </Tarjeta>
 
         <Tarjeta className="p-5">
           <h2 className="text-lg font-semibold">4. Pago, si se adjudica</h2>
-          <div className="mt-3 grid gap-3" role="radiogroup" aria-label="Forma de pago">
+          <fieldset className="mt-3 grid gap-3">
+            <legend className="sr-only">Forma de pago</legend>
             {formas.includes('planilla') && (
               <Opcion
+                valor="planilla"
                 activa={pago === 'planilla'}
-                onClick={() => setPago('planilla')}
+                onElegir={setPago}
                 titulo="Descuento por planilla"
                 detalle={`En ${plural(cuotas, 'cuota', 'cuotas')}${desdeMes ? `, a partir de ${desdeMes}` : ''}.`}
               >
                 {pago === 'planilla' && (
-                  <div onClick={(e) => e.stopPropagation()}>
-                    <label className="mt-3 flex cursor-pointer items-start gap-3 rounded-lg bg-white p-3 ring-1 ring-borde">
-                      <input type="checkbox" className="mt-0.5 size-5 accent-verde-700" checked={autoriza} onChange={(e) => setAutoriza(e.target.checked)} />
+                  <div>
+                    <label className="mt-3 flex cursor-pointer items-start gap-3 rounded-lg bg-white p-3">
+                      <input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-verde-700" checked={autoriza} onChange={(e) => setAutoriza(e.target.checked)} aria-invalid={intento && !autoriza ? true : undefined} />
                       <span className="text-[15px]">
                         Si me adjudico el turno, autorizo el descuento por planilla del total de la estadía{casa ? ` (${pesos(total)})` : ''} en {plural(cuotas, 'cuota', 'cuotas')}
                         {desdeMes ? ` desde ${desdeMes}` : ''}.
@@ -312,13 +333,14 @@ export function Formulario({ sorteo: s, usuario, condicion, onListo, gestor }) {
             )}
             {formas.includes('transferencia') && (
               <Opcion
+                valor="transferencia"
                 activa={pago === 'transferencia'}
-                onClick={() => setPago('transferencia')}
+                onElegir={setPago}
                 titulo="Transferencia electrónica"
                 detalle="Antes de llegar. Si se adjudica el turno, recibirá la cuenta de CONAF y la glosa con su código de reserva."
               />
             )}
-          </div>
+          </fieldset>
           {err('pago')}
         </Tarjeta>
 
@@ -326,7 +348,7 @@ export function Formulario({ sorteo: s, usuario, condicion, onListo, gestor }) {
 
         <Tarjeta className="p-5">
           <label className="flex cursor-pointer items-start gap-3">
-            <input type="checkbox" className="mt-0.5 size-5 accent-verde-700" checked={acepta} onChange={(e) => setAcepta(e.target.checked)} />
+            <input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-verde-700" checked={acepta} onChange={(e) => setAcepta(e.target.checked)} aria-invalid={intento && !acepta ? true : undefined} />
             <span className="text-[15px]">
               {gestor ? (
                 `Declaro que ${usuario.nombre} me pidió postular y que le informé que, si se adjudica el turno, puede desistir sin costo hasta ${PARAMETROS.aviso_desistimiento_dias_habiles} días hábiles antes de la llegada y después paga la estadía completa; y que si desiste fuera de plazo o no se presenta, pierde la posibilidad en el sorteo siguiente (Art. 10 d). Recibirá en ${correo} el comprobante de postulación y el resultado.`
@@ -352,10 +374,14 @@ export function Formulario({ sorteo: s, usuario, condicion, onListo, gestor }) {
 
       <aside className="lg:sticky lg:top-4 lg:self-start">
         <Tarjeta className="overflow-hidden">
-          {casa ? <img src={rutaFoto(casa.fotos[0])} alt="" className="aspect-[16/9] w-full object-cover" /> : <div className="aspect-[16/9] w-full bg-stone-100" />}
+          {casa && <img src={rutaFoto(casa.fotos[0])} alt="" className="aspect-[16/9] w-full object-cover" />}
           <div className="p-4">
             <p className="font-semibold">{casa ? casa.nombre : 'Su postulación'}</p>
-            {casa && <p className="text-[13px] text-tinta-500">{nombreRegion(casa.region)}</p>}
+            {casa ? (
+              <p className="text-[13px] text-tinta-500">{nombreRegion(casa.region)}</p>
+            ) : (
+              <p className="mt-1 text-[13px] text-tinta-500">Elija una casa y un turno: aquí verá el total que pagaría si se adjudica.</p>
+            )}
             <dl className="mt-3 space-y-2 text-[15px]">
               <div>
                 <dt className="text-[13px] text-tinta-500">Turno</dt>
@@ -374,7 +400,7 @@ export function Formulario({ sorteo: s, usuario, condicion, onListo, gestor }) {
             </dl>
             {casa && (
               <p className="mt-1 text-[13px] text-tinta-500">
-                {nochesN} noches × {pesos(tarifa)} · tarifa {usuario.grado ? TRAMOS[tramoDe(usuario)].toLowerCase() : TRAMOS.a.toLowerCase()}
+                {nochesN} noches × {pesos(tarifa)}. Su tarifa, la de los {(usuario.grado ? TRAMOS[tramoDe(usuario)] : TRAMOS.a).toLowerCase()}: el precio depende del grado en la escala de remuneraciones.
               </p>
             )}
             <p className="mt-3 text-[13px] text-tinta-500">
@@ -394,25 +420,17 @@ function textoPrioridad(condicion, asistida) {
   return asistida ? `Participa sin prioridad porque tuvo casa en ${anterior} (Art. 6 a).` : `Usted participa sin prioridad porque tuvo casa en ${anterior} (Art. 6 a).`
 }
 
-function Opcion({ activa, onClick, titulo, detalle, children }) {
+/** Una forma de pago: radio nativo y, si está elegida, su detalle. */
+function Opcion({ valor, activa, onElegir, titulo, detalle, children }) {
   return (
-    <div
-      role="radio"
-      aria-checked={activa}
-      tabIndex={0}
-      onClick={onClick}
-      onKeyDown={(e) => (e.key === ' ' || e.key === 'Enter') && e.target === e.currentTarget && (e.preventDefault(), onClick())}
-      className={`cursor-pointer rounded-lg p-4 ring-inset ${activa ? 'bg-verde-50 ring-2 ring-verde-600' : 'bg-white ring-1 ring-borde hover:bg-stone-50'}`}
-    >
-      <span className="flex items-center gap-3">
-        <span className={`grid size-5 shrink-0 place-items-center rounded-full ring-2 ${activa ? 'ring-verde-700' : 'ring-stone-300'}`}>
-          {activa && <span className="size-2.5 rounded-full bg-verde-700" />}
-        </span>
+    <div className={`rounded-lg p-4 ring-inset ${activa ? 'bg-verde-50 ring-2 ring-verde-600' : 'bg-white ring-1 ring-borde hover:bg-stone-50'}`}>
+      <label className="flex cursor-pointer items-center gap-3">
+        <input type="radio" name="forma-pago-sorteo" value={valor} className="size-5 shrink-0 accent-verde-700" checked={activa} onChange={() => onElegir(valor)} />
         <span>
           <span className="block font-semibold">{titulo}</span>
           <span className="block text-sm text-tinta-500">{detalle}</span>
         </span>
-      </span>
+      </label>
       {children}
     </div>
   )
