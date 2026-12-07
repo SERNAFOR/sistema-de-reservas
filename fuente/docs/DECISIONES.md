@@ -74,6 +74,29 @@ ajuste 1, abajo, queda como historia) y la parte de D9 que lo conservaba en la m
 registrar la aplicación en el IAM (`prompts/15-registrar-en-el-iam.md` de la fábrica). En el
 aplicativo el canje lo hace el backend (patrón BFF) y el token no llega al navegador.
 
+## Diseño: revisión y pulido con Impeccable (07-12-2026)
+
+Decisión de Álvaro Zegers (UIA): el diseño de la interfaz se revisa con Impeccable
+(github.com/pbakaus/impeccable, versión 4.13.1), instalado en el proyecto en `.claude/skills/impeccable`
+con su revisión automática al editar (`.claude/settings.json`). Se usa para revisar y pulir, no para
+rediseñar: se mantienen la paleta, la tipografía, los componentes y el estándar de interfaz de la
+fábrica (ESTANDAR_UI). Su detector (62 reglas) se pasó por cada pantalla de los cinco perfiles, en los
+dos temas, a 1366 y a 390 px. Se corrigió:
+
+1. Mapa de calor del sorteo en tema oscuro: los números quedaban en 4,0:1 (WCAG pide 4,5:1). Ahora usa
+   los tokens `calor` y `sobre-calor`, que en oscuro dejan el texto claro sobre un verde más oscuro.
+2. Párrafos de introducción de 115 a 120 caracteres por línea: ahora llevan `max-w-prose` (65ch).
+3. Rótulos en mayúsculas sobre un título (región sobre el nombre de la casa, «Servicio de Bienestar ·
+   CONAF» en el ingreso, «Verano/Invierno» en Temporadas, el paso en «Próximamente»): el título va
+   primero y el dato debajo, en letra normal. «Verano/Invierno» se quitó porque ya lo dice el nombre.
+4. COIPO IAM simulado: el recuadro de cuentas de prueba estaba dentro de la tarjeta de inicio de sesión;
+   ahora va aparte, con el mismo aviso visual que «Simulado en la maqueta».
+5. Detalles del navegador: selección de texto y cursor con el verde de la paleta, cifras de igual ancho
+   en las tablas y sin palabras sueltas en la última línea de párrafos y títulos.
+
+Se mantienen: las franjas diagonales que marcan los días bloqueados en la ocupación (tienen leyenda) y
+el corte total del movimiento con «reducir movimiento» (lo exige UI-15 del estándar).
+
 ## Configuración de reglas en Oficina Central (02-12-2026)
 
 Decisión de Álvaro Zegers (UIA): las reglas de Bienestar para reservar y administrar las casas

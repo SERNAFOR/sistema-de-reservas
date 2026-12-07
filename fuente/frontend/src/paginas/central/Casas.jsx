@@ -295,7 +295,7 @@ function Tarifas() {
   const [hecho, setHecho] = useState(null)
   return (
     <>
-      <p className="max-w-3xl text-[15px] text-tinta-500">
+      <p className="max-w-prose text-[15px] text-tinta-500">
         Tarifas por noche y por familia de cada casa, en dos tramos según el grado del trabajador/a: 04 a 14 y 15 a 19 (Memo 6188/2026). Jubilados/as y otros servicios pagan el tramo 04 a 14 [pendiente de confirmar]. Los cambios rigen para las reservas nuevas; las reservas ya hechas mantienen su tarifa.
       </p>
       {hecho && (
@@ -722,7 +722,7 @@ function Bloqueos() {
       <h2 id="t-bloq" className="text-lg font-semibold">
         Bloqueos de fechas por mantención o fuerza mayor
       </h2>
-      <p className="mt-1 max-w-3xl text-sm text-tinta-500">
+      <p className="mt-1 max-w-prose text-sm text-tinta-500">
         Cierra noches concretas de una casa que sigue en servicio. Las fechas bloqueadas no se pueden reservar; si ya había reservas, se anulan, se avisa a cada persona con el motivo y se registra la devolución de lo pagado (Art. 11). Para sacar una casa sin fecha de término, use «Retirar del sistema» en la pestaña Casas.
       </p>
       {hecho && (

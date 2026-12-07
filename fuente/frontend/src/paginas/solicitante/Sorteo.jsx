@@ -41,7 +41,7 @@ export function Sorteo() {
       <h1 className="text-2xl font-bold text-tinta-900 sm:text-[28px]">Temporadas</h1>
       <ListaTemporadas actual={s.id} />
       <h2 className="mt-8 text-xl font-bold text-tinta-900">Sorteo · {s.nombre}</h2>
-      <p className="mt-1 max-w-3xl text-[15px] text-tinta-500">
+      <p className="mt-1 max-w-prose text-[15px] text-tinta-500">
         En temporada alta las casas no se reservan directo: se asignan por sorteo entre quienes postulan (Art. 6). <ResumenCalendarios temporada={s.temporada} />
       </p>
 
@@ -474,8 +474,7 @@ function ListaTemporadas({ actual }) {
         const elegida = t.id === actual
         const contenido = (
           <>
-            <p className="text-[13px] font-semibold uppercase tracking-wide text-tinta-500">{t.tipo === 'invierno' ? 'Invierno' : 'Verano'}</p>
-            <p className="mt-0.5 font-semibold text-tinta-900">{t.nombre}</p>
+            <p className="font-semibold text-tinta-900">{t.nombre}</p>
             <p className="text-[15px] text-tinta-700">{rangoFechas(inicioTemporada(t), t.hasta)}</p>
             <p className={`mt-1 text-[13px] ${e === 'postulacion' ? 'font-semibold text-verde-800' : 'text-tinta-500'}`}>
               {ESTADO_TEMPORADA[e]}

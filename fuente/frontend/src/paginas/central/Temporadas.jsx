@@ -33,7 +33,7 @@ export function Temporadas() {
           <h2 id="t-temp" className="text-lg font-semibold">
             Temporadas altas
           </h2>
-          <p className="mt-1 max-w-3xl text-sm text-tinta-500">
+          <p className="mt-1 max-w-prose text-sm text-tinta-500">
             Las fechas de cada temporada se asignan por sorteo en turnos fijos (verano 2027: {PARAMETROS.noches_turno_temporada_alta} noches, con un calendario general y otro para las cabañas de Puyehue) y quedan cerradas a la reserva directa desde que se guarda (Art. 6). La postulación se abre solo cuando Oficina Central la habilita. Las vacantes que queden después del sorteo se pueden reservar directo.
           </p>
         </div>

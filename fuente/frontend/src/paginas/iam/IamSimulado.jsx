@@ -62,7 +62,7 @@ export function IamSimulado() {
           </Aviso>
         ) : (
           <div className="rounded-2xl border border-borde bg-white p-5 sm:p-6">
-            <h1 className="text-[19px] font-semibold text-tinta-900">Iniciar sesión</h1>
+            <h1 className="text-xl font-semibold text-tinta-900">Iniciar sesión</h1>
             <p className="mt-1 text-[15px] text-tinta-700">
               Para continuar a <strong className="font-semibold">{app}</strong>.
             </p>
@@ -81,31 +81,32 @@ export function IamSimulado() {
                 Cancelar y volver
               </Boton>
             </form>
-
-            <section className="mt-5 rounded-xl border border-dashed border-borde p-4" aria-labelledby="cuentas-titulo">
-              <h2 id="cuentas-titulo" className="text-[13px] font-semibold uppercase tracking-wide text-tinta-500">
-                Maqueta · cuentas de prueba
-              </h2>
-              <p className="mt-1 text-[13px] text-tinta-500">La contraseña de todas es «{CLAVE_MAQUETA}». Elija una para completar el formulario.</p>
-              <ul className="mt-2 space-y-2">
-                {CUENTAS.map((c) => (
-                  <li key={c.username}>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setDatos({ username: c.username, password: CLAVE_MAQUETA })
-                        setError(null)
-                      }}
-                      className="flex min-h-11 w-full flex-col items-start rounded-lg bg-white px-3 py-2 text-left ring-1 ring-borde hover:bg-verde-50"
-                    >
-                      <span className="text-sm font-semibold text-tinta-900">{c.username}</span>
-                      <span className="text-[13px] text-tinta-500">{c.etiqueta}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </section>
           </div>
+        )}
+        {app && redirect_uri && state && (
+          <section className="mt-6 rounded-2xl border border-dashed border-alerta-700/40 bg-alerta-50 p-4 sm:p-5" aria-labelledby="cuentas-titulo">
+            <h2 id="cuentas-titulo" className="text-[15px] font-semibold text-tinta-900">
+              Maqueta · cuentas de prueba
+            </h2>
+            <p className="mt-1 text-[13px] text-tinta-700">La contraseña de todas es «{CLAVE_MAQUETA}». Elija una para completar el formulario.</p>
+            <ul className="mt-2 space-y-2">
+              {CUENTAS.map((c) => (
+                <li key={c.username}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDatos({ username: c.username, password: CLAVE_MAQUETA })
+                      setError(null)
+                    }}
+                    className="flex min-h-11 w-full flex-col items-start rounded-lg bg-white px-3 py-2 text-left ring-1 ring-borde hover:bg-verde-50"
+                  >
+                    <span className="text-sm font-semibold text-tinta-900">{c.username}</span>
+                    <span className="text-[13px] text-tinta-500">{c.etiqueta}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
         )}
       </main>
     </div>

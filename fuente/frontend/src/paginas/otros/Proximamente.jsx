@@ -17,8 +17,8 @@ export function Proximamente({ perfil }) {
   return (
     <div className="mx-auto max-w-xl">
       <Tarjeta className="p-6">
-        <p className="text-[13px] font-semibold uppercase tracking-wide text-verde-700">Se construye en el paso {c.paso}</p>
-        <h1 className="mt-1 text-2xl font-bold">{c.titulo}</h1>
+        <h1 className="text-2xl font-bold">{c.titulo}</h1>
+        <p className="mt-1 text-[15px] font-medium text-verde-800">Se construye en el paso {c.paso}</p>
         <p className="mt-3 text-[15px] text-tinta-700">Este perfil tendrá un panel propio y simple, con:</p>
         <ul className="mt-2 list-disc space-y-1.5 pl-5 text-[15px] text-tinta-700">
           {c.puntos.map((x) => (

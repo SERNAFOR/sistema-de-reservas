@@ -29,8 +29,8 @@ export function Ingreso() {
       <AvisoDemostracion />
 
       <main id="contenido" tabIndex={-1} className="mx-auto w-full max-w-md flex-1 px-4 py-8 sm:py-12">
-        <p className="text-[13px] font-semibold uppercase tracking-wide text-verde-700">Servicio de Bienestar · CONAF</p>
-        <h1 className="mt-1 text-[26px] font-bold leading-tight text-tinta-900">Casas de Veraneo</h1>
+        <h1 className="text-[26px] font-bold leading-tight text-tinta-900">Casas de Veraneo</h1>
+        <p className="mt-1 text-[15px] text-tinta-500">Servicio de Bienestar · CONAF</p>
 
         <div className="mt-6 rounded-2xl border border-borde bg-white p-5 sm:p-6">
           <h2 className="text-[17px] font-semibold text-tinta-900">Ingrese con su cuenta institucional</h2>
