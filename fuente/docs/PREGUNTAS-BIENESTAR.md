@@ -7,8 +7,8 @@ la maqueta del sistema de reservas de casas de veraneo, antes de construir el ap
 escribir «Sí» en la columna «Respuesta». Si no, indiquen cómo debe ser y, si existe, el documento que
 lo respalda (resolución, memo o acuerdo).
 
-La maqueta se puede revisar en https://alvarozvprofile.github.io/coipo_sistema-de-reservas/ y el
-manual en https://alvarozvprofile.github.io/coipo_sistema-de-reservas/manual-usuario.pdf.
+La maqueta se puede revisar en https://sernafor.github.io/sistema-de-reservas/ y el
+manual en https://sernafor.github.io/sistema-de-reservas/manual-usuario.pdf.
 
 ## 1. Configuración de las reglas
 
