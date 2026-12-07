@@ -177,7 +177,7 @@ function Pagos({ pagos }) {
 
   return (
     <>
-      <p className="max-w-3xl text-[15px] text-tinta-500">
+      <p className="max-w-prose text-[15px] text-tinta-500">
         Reservas por confirmar que pagan por transferencia (jubilados, otros servicios públicos y plazo fijo que la eligieron). Deben pagar antes de llegar; la glosa lleva el código de la reserva. Al registrar el pago, la reserva queda confirmada y se envían el comprobante y el acta de entrega.
       </p>
       {hecho && (
@@ -275,7 +275,7 @@ function Devoluciones({ lista }) {
   const { usuario } = useSesion()
   return (
     <>
-      <p className="max-w-3xl text-[15px] text-tinta-500">Reservas pagadas que Bienestar anuló por mantención o fuerza mayor: se devuelve íntegramente lo pagado (Art. 11).</p>
+      <p className="max-w-prose text-[15px] text-tinta-500">Reservas pagadas que Bienestar anuló por mantención o fuerza mayor: se devuelve íntegramente lo pagado (Art. 11).</p>
       <Tarjeta className="mt-4 overflow-x-auto">
         <table className="w-full min-w-[640px] text-left text-[15px]">
           <thead className="border-b border-borde text-[13px] text-tinta-500">

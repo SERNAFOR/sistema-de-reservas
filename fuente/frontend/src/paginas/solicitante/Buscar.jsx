@@ -33,7 +33,7 @@ export function Buscar() {
       <h1 className="text-2xl font-bold text-tinta-900 sm:text-[28px]">
         Hola, {usuario.nombre.split(' ')[0]}. ¿Dónde quiere descansar?
       </h1>
-      <p className="mt-1 text-[15px] text-tinta-500">
+      <p className="mt-1 max-w-prose text-[15px] text-tinta-500">
         {`Reserve una casa de veraneo de Bienestar con hasta ${PARAMETROS.anticipacion_maxima_dias} días de anticipación. Si las fechas están libres, la reserva se confirma al instante; si paga por transferencia, cuando Bienestar compruebe el pago.`}
       </p>
       <AvisoSorteo usuario={usuario} />
@@ -76,8 +76,8 @@ export function Buscar() {
                   <img src={rutaFoto(c.fotos[0])} alt="" loading="lazy" className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
                 </div>
                 <div className="p-4">
-                  <p className="text-[13px] font-medium uppercase tracking-wide text-tinta-500">{nombreRegion(c.region)}</p>
-                  <h3 className="mt-0.5 text-[17px] font-semibold text-tinta-900">{c.nombre}</h3>
+                  <h3 className="text-[17px] font-semibold text-tinta-900">{c.nombre}</h3>
+                  <p className="text-sm text-tinta-500">{nombreRegion(c.region)}</p>
                   <div className="mt-3 flex items-end justify-between">
                     <span className="flex items-center gap-1.5 text-sm text-tinta-500">
                       <Users className="size-4" aria-hidden /> Hasta {c.capacidad}

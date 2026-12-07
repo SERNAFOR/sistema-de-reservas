@@ -24,7 +24,7 @@ export function Configuracion() {
   return (
     <>
       <h1 className="text-2xl font-bold">Configuración</h1>
-      <p className="mt-1 max-w-3xl text-[15px] text-tinta-500">
+      <p className="mt-1 max-w-prose text-[15px] text-tinta-500">
         Las reglas con que funcionan las reservas. Cada cambio pide desde cuándo rige y qué lo respalda; las reservas ya registradas conservan las reglas del día en que se hicieron.
       </p>
       <div className="mt-4 flex gap-1 overflow-x-auto border-b border-borde" role="tablist">

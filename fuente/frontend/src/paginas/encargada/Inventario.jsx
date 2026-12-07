@@ -19,7 +19,7 @@ export function InventarioEncargada() {
   return (
     <>
       <h1 className="text-2xl font-bold">Inventario de las casas</h1>
-      <p className="mt-1 max-w-3xl text-[15px] text-tinta-500">
+      <p className="mt-1 max-w-prose text-[15px] text-tinta-500">
         Al guardar, se genera el acta de entrega con este inventario y se envía al correo de cada reserva confirmada que aún no comienza. El usuario lo revisa al llegar y tiene 12 horas para informar daños o faltantes (Art. 13, Anexo B).
       </p>
 

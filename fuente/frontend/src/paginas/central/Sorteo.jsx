@@ -44,7 +44,7 @@ function SorteoEnCurso({ s, lista }) {
           {s.estado === 'sorteado' ? 'Sorteo realizado' : 'Postulación abierta'}
         </span>
       </div>
-      <p className="mt-1 max-w-3xl text-[15px] text-tinta-500">
+      <p className="mt-1 max-w-prose text-[15px] text-tinta-500">
         <ResumenCalendarios temporada={s.temporada} /> Postulación del{' '}
         {fechaCorta(s.postulacion.desde)} al {fechaCorta(s.postulacion.hasta, true)}. {s.anterior ? `Prioridad para quien no tuvo casa en ${s.anterior.nombre.toLowerCase()} (Art. 6 a).` : 'Sin sorteo anterior realizado: todos postulan con prioridad (Art. 6 a).'}
       </p>
@@ -118,8 +118,8 @@ function Postulacion({ sorteo: s, lista }) {
                       <td key={i} className="px-1 py-1.5 text-center">
                         {v === undefined ? null : (
                         <span
-                          className={`grid h-8 place-items-center rounded tabular-nums ${v ? 'font-semibold' : 'text-tinta-400'} ${v / max > 0.6 ? 'text-white' : 'text-tinta-900'}`}
-                          style={{ background: v ? `color-mix(in srgb, var(--color-verde-700) ${Math.round(15 + (v / max) * 85)}%, var(--color-white))` : 'var(--color-stone-100)' }}
+                          className={`grid h-8 place-items-center rounded tabular-nums ${v ? 'font-semibold' : 'text-tinta-400'} ${v / max > 0.6 ? 'text-sobre-calor' : 'text-tinta-900'}`}
+                          style={{ background: v ? `color-mix(in srgb, var(--color-calor) ${Math.round(15 + (v / max) * 85)}%, var(--color-white))` : 'var(--color-stone-100)' }}
                           title={`${f.casa.nombre}, ${codigoTurno(f.turnos[i])} (${rangoFechas(f.turnos[i].entrada, f.turnos[i].salida)}): ${plural(v, 'postulante', 'postulantes')}`}
                         >
                           {v || '·'}

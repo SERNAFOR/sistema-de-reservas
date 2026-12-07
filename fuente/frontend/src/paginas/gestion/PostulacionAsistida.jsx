@@ -31,7 +31,7 @@ export function PostulacionAsistida() {
         ← Volver al inicio
       </Link>
       <h1 className="mt-3 text-2xl font-bold">Postular al sorteo por otra persona</h1>
-      <p className="mt-1 max-w-3xl text-[15px] text-tinta-500">
+      <p className="mt-1 max-w-prose text-[15px] text-tinta-500">
         Los afiliados/as jubilados/as no ingresan al sistema: usted postula a su nombre a una casa y un turno, retira la postulación si se lo piden y registra su respuesta si se le ofrece un cupo de la lista de espera. Los funcionarios/as de otros servicios públicos no postulan: toman turnos vacantes después del sorteo (Art. 9).
       </p>
       {!s ? (
