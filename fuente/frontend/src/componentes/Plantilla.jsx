@@ -12,7 +12,7 @@ import { INICIO, useSesion } from './Perfil.jsx'
 const NAV = {
   solicitante: [
     { a: '/', texto: 'Buscar casa', fin: true },
-    { a: '/sorteo', texto: 'Temporadas' },
+    { a: '/sorteo', texto: 'Sorteos' },
     { a: '/mis-reservas', texto: 'Mis reservas' },
   ],
   encargada: [
@@ -46,7 +46,12 @@ export function Plantilla() {
   useEffect(() => {
     window.scrollTo({ top: 0 })
   }, [pathname])
-  const subtitulo = usuario.perfil === 'solicitante' ? CALIDADES[usuario.calidad] : PERFIL_ETIQUETA[usuario.perfil]
+  const subtitulo = usuario.perfil === 'solicitante' ? CALIDADES[usuario.calidad] + (usuario.plazo_fijo ? ' · plazo fijo' : '') : PERFIL_ETIQUETA[usuario.perfil]
+  const reiniciar = () => {
+    if (!window.confirm('¿Reiniciar los datos de prueba? Se borran las reservas, postulaciones y cambios de configuración hechos en este navegador.')) return
+    reiniciarConfiguracion()
+    reiniciarDemo()
+  }
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -100,7 +105,8 @@ export function Plantilla() {
 
       {usuario.demostracion && (
         <p className="no-imprimir border-b border-alerta-700/20 bg-alerta-50 px-4 py-2 text-center text-[13px] text-alerta-700">
-          Está usando la maqueta como afiliado/a de demostración. Su RUT no se valida contra nóminas reales y nada sale de este navegador.
+          <span className="sm:hidden">Afiliado/a de demostración: su RUT no se valida.</span>
+          <span className="hidden sm:inline">Está usando la maqueta como afiliado/a de demostración. Su RUT no se valida contra nóminas reales y nada sale de este navegador.</span>
         </p>
       )}
       <main id="contenido" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:py-8">
@@ -116,7 +122,7 @@ export function Plantilla() {
             <a href={MANUAL} target="_blank" rel="noreferrer" className="rounded px-2 py-1 font-medium text-verde-700 hover:bg-verde-50">
               Manual de usuario (PDF)
             </a>
-            <button type="button" onClick={() => (reiniciarConfiguracion(), reiniciarDemo())} className="rounded px-2 py-1 font-medium text-verde-700 hover:bg-verde-50">
+            <button type="button" onClick={reiniciar} className="rounded px-2 py-1 font-medium text-verde-700 hover:bg-verde-50">
               Reiniciar datos de prueba
             </button>
             <BotonTema />

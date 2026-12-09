@@ -5,14 +5,46 @@ import { aceptarReserva, obtenerReserva, useDatos } from '../../datos/servicio.j
 import { INICIO, useSesion } from '../../componentes/Perfil.jsx'
 import { correoEncargada } from '../../datos/usuarios.js'
 import { CATEGORIAS_INVENTARIO } from '../../datos/inventarios.js'
-import { fechaCorta, fechaLarga, nombreMes } from '../../lib/fechas.js'
+import { fechaCorta, fechaLarga, hoyISO, nombreMes, primerDiaMes, sumarMeses } from '../../lib/fechas.js'
 import { pesos, plural } from '../../lib/formato.js'
-import { estadoReserva, glosaTransferencia, noches, reglaDeReserva } from '../../lib/reglas.js'
+import { diaDeReserva, estadoReserva, glosaTransferencia, limiteDesistimiento, noches, reglaDeReserva } from '../../lib/reglas.js'
 import { Aviso, Boton, Estado, Tarjeta } from '../../componentes/ui.jsx'
 import { enVisor } from '../../lib/guardar.js'
 import { DatosCuenta } from '../../componentes/Transferencia.jsx'
 import { textoRespaldo, textoVia } from '../../lib/asistida.js'
 import { AccionesGestion, Historial } from '../gestion/GestionReserva.jsx'
+
+/**
+ * Lo que la persona tiene que hacer después de reservar, en orden. Solo dice lo que la maqueta
+ * ya sabe: el pago, el plazo para desistir y los horarios de llegada y salida.
+ */
+function QueSigue({ r, estado }) {
+  const limite = limiteDesistimiento(r.entrada, diaDeReserva(r))
+  const planilla = r.forma_pago.tipo === 'planilla'
+  const desde = r.forma_pago.desde_mes ? r.forma_pago.desde_mes + '-01' : sumarMeses(primerDiaMes(r.salida), 1)
+  let pago = `Transfiera ${pesos(r.total)} antes de llegar.`
+  if (estado === 'por_confirmar') pago = `Transfiera ${pesos(r.total)} antes de llegar, con la glosa que aparece abajo. Cuando Bienestar compruebe el pago, la reserva queda confirmada.`
+  else if (planilla) pago = `El pago se descuenta por planilla en ${plural(r.forma_pago.cuotas, 'cuota', 'cuotas')}, a partir de la remuneración de ${nombreMes(desde)}.`
+  const pasos = [
+    pago,
+    hoyISO() <= limite
+      ? `Si no puede ir, desista desde Mis reservas hasta el ${fechaCorta(limite, true)}: no tiene costo. Después, o si no se presenta, se paga la estadía completa.`
+      : `El plazo para desistir sin costo ya pasó: si no va, se paga la estadía completa (${pesos(r.total)}), salvo fuerza mayor acreditada.`,
+    `Llegue el ${fechaLarga(r.entrada)} desde las ${reglaDeReserva(r, 'hora_ingreso')} y entregue la casa el ${fechaLarga(r.salida)} hasta las ${reglaDeReserva(r, 'hora_salida')}.`,
+  ]
+  return (
+    <section className="no-imprimir mb-6" aria-labelledby="que-sigue">
+      <h2 id="que-sigue" className="text-lg font-semibold">
+        Qué sigue
+      </h2>
+      <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-[15px] text-tinta-700">
+        {pasos.map((t) => (
+          <li key={t}>{t}</li>
+        ))}
+      </ol>
+    </section>
+  )
+}
 
 const PAGO = {
   planilla: (f) => `Descuento por planilla en ${plural(f.cuotas, 'cuota', 'cuotas')}${f.desde_mes ? ` desde ${nombreMes(f.desde_mes + '-01')}` : ''}`,
@@ -61,6 +93,8 @@ export function Comprobante() {
           </p>
         </div>
       )}
+
+      {nueva && !gestion && ['por_confirmar', 'confirmada'].includes(estado) && <QueSigue r={r} estado={estado} />}
 
       {r.aceptacion_pendiente && ['por_confirmar', 'confirmada', 'en_curso'].includes(estado) && (
         <div className="no-imprimir mb-6">

@@ -1,21 +1,18 @@
 // Etapa 2 · Reserva asistida: vía en toda reserva; respaldo y «por confirmar» sin enlace de
 // aceptación para jubilados/as y otros servicios; el personal de CONAF sigue igual.
-import { PERSONAS, ingresar } from '../ayudas.mjs'
+import { PERSONAS, elegirFechas, ingresar } from '../ayudas.mjs'
 
 /** Desde «Reservar para otra persona», con la persona ya elegida: casa, noches y datos del grupo. */
 async function hastaElPago(p) {
   await p.getByLabel('Casa').selectOption({ index: 1 })
   await p.getByRole('button', { name: 'Ver calendario y reservar' }).click()
-  // Primera noche disponible y la siguiente como salida.
-  await p.locator('button[aria-pressed]:enabled').first().click()
-  await p.locator('button[aria-pressed="false"]:enabled').first().click()
+  await elegirFechas(p)
   await p.getByRole('button', { name: 'Continuar' }).click()
   await p.getByRole('button', { name: 'Continuar' }).click()
 }
 
 async function elegirTransferencia(p) {
   await p.getByRole('radio', { name: /Transferencia electrónica/ }).click()
-  await p.getByRole('button', { name: 'Entendido, cerrar' }).click()
 }
 
 const anchoSobrante = (p) => p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
@@ -68,6 +65,11 @@ export default async function ({ BASE, paginaNueva, comprobar }) {
   await p.getByLabel('Tipo de respaldo').selectOption('formulario')
   await p.getByLabel('Referencia').fill('Formulario firmado el 24-11')
   await p.getByRole('checkbox', { name: /me pidió esta reserva/ }).check()
+  // Con 15 días de anticipación, la reserva siempre queda dentro del plazo con cargo (F1 del critique).
+  comprobar(await p.getByText('Esta reserva ya no se puede desistir sin costo.').isVisible(), 'otro servicio: se avisa que ya no puede desistir sin costo')
+  await p.getByRole('button', { name: 'Confirmar reserva' }).click()
+  comprobar(await p.getByText('Confirme que conoce el cargo por desistir para continuar.').isVisible(), 'sin reconocer el cargo no se confirma')
+  await p.getByRole('checkbox', { name: /sabe que, si desiste/ }).check()
   await p.getByRole('button', { name: 'Confirmar reserva' }).click()
   await p.waitForURL(/\/gestion\/reserva\//)
   const textoExterno = await p.locator('main').innerText()

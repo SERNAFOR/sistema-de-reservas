@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { desistirReserva, misReservas, postulacionesDe, useDatos } from '../../datos/servicio.js'
 import { TarjetaPostulacion } from '../../componentes/Postulacion.jsx'
@@ -6,7 +6,7 @@ import { diasEntre, fechaCorta, hoyISO, rangoFechas } from '../../lib/fechas.js'
 import { pesos, plural } from '../../lib/formato.js'
 import { cargoDesistimiento, diaDeReserva, estadoReserva, limiteDesistimiento, noches, reglaDeReserva } from '../../lib/reglas.js'
 import { rutaFoto } from '../../componentes/fotos.js'
-import { Boton, Estado } from '../../componentes/ui.jsx'
+import { Aviso, Boton, Estado } from '../../componentes/ui.jsx'
 import { useSesion } from '../../componentes/Perfil.jsx'
 
 const GRUPOS = [
@@ -19,6 +19,12 @@ export function MisReservas() {
   useDatos()
   const { usuario } = useSesion()
   const [desistiendo, setDesistiendo] = useState(null)
+  // Después de desistir, la reserva cambia de grupo: un aviso dice qué pasó y recibe el foco.
+  const [hecho, setHecho] = useState(null)
+  const avisoHecho = useRef(null)
+  useEffect(() => {
+    if (hecho) avisoHecho.current?.focus()
+  }, [hecho])
   const navegar = useNavigate()
   const reservas = misReservas(usuario.id).map((r) => ({ ...r, visible: estadoReserva(r) }))
   const mias = postulacionesDe(usuario.id)
@@ -26,6 +32,14 @@ export function MisReservas() {
   return (
     <>
       <h1 className="text-2xl font-bold">Mis reservas</h1>
+      {hecho && (
+        <div ref={avisoHecho} tabIndex={-1} className="mt-4 outline-none">
+          <Aviso tipo={hecho.cargo ? 'alerta' : 'info'}>
+            Desistió de la reserva {hecho.codigo} ({hecho.casa}, {hecho.fechas}).{' '}
+            {hecho.cargo ? `Se cobrará la estadía completa (${pesos(hecho.cargo)}), salvo fuerza mayor acreditada.` : 'No tiene costo.'}
+          </Aviso>
+        </div>
+      )}
 
       {mias.length > 0 && (
         <section className="mt-6 space-y-3">
@@ -89,21 +103,36 @@ export function MisReservas() {
         })
       )}
 
-      {desistiendo && <DialogoDesistir reserva={desistiendo} onCerrar={() => setDesistiendo(null)} />}
+      {desistiendo && <DialogoDesistir reserva={desistiendo} onCerrar={() => setDesistiendo(null)} onDesistida={setHecho} />}
     </>
   )
 }
 
-function DialogoDesistir({ reserva, onCerrar }) {
+/**
+ * Confirmación con <dialog> nativo: el foco queda dentro mientras está abierto, Escape lo cierra
+ * y, al cerrar sin desistir, vuelve al botón que lo abrió.
+ */
+function DialogoDesistir({ reserva, onCerrar, onDesistida }) {
   const cargo = cargoDesistimiento(reserva)
+  const dialogo = useRef(null)
   useEffect(() => {
-    const tecla = (e) => e.key === 'Escape' && onCerrar()
-    window.addEventListener('keydown', tecla)
-    return () => window.removeEventListener('keydown', tecla)
-  }, [onCerrar])
+    const d = dialogo.current
+    const origen = document.activeElement
+    d.showModal()
+    return () => {
+      if (d.open) d.close()
+      if (origen?.isConnected) origen.focus()
+    }
+  }, [])
   return (
-    <div className="fixed inset-0 z-50 grid place-items-end bg-black/40 p-0 sm:place-items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="titulo-desistir" onClick={onCerrar}>
-      <div className="w-full max-w-md rounded-t-2xl bg-white p-6 sm:rounded-2xl" onClick={(e) => e.stopPropagation()}>
+    <dialog
+      ref={dialogo}
+      aria-labelledby="titulo-desistir"
+      onClose={onCerrar}
+      onClick={(e) => e.target === e.currentTarget && onCerrar()}
+      className="m-auto w-[calc(100%-2rem)] max-w-md bg-transparent p-0 backdrop:bg-black/40"
+    >
+      <div className="rounded-2xl bg-white p-6 text-tinta-900">
         <h2 id="titulo-desistir" className="text-lg font-bold">
           ¿Desistir de la reserva?
         </h2>
@@ -113,7 +142,7 @@ function DialogoDesistir({ reserva, onCerrar }) {
         <p className={`mt-4 rounded-lg px-4 py-3 text-[15px] ${cargo ? 'bg-alerta-50 text-alerta-700' : 'bg-verde-50 text-verde-800'}`}>
           {cargo
               ? `El plazo para desistir sin costo venció el ${fechaCorta(limiteDesistimiento(reserva.entrada, diaDeReserva(reserva)), true)} (${reglaDeReserva(reserva, 'aviso_desistimiento_dias_habiles')} días hábiles antes de la llegada): se cobrará la estadía completa (${pesos(cargo)}). Si es por fuerza mayor acreditada (enfermedad, duelo, catástrofe o requerimiento laboral urgente), envíe el respaldo a Bienestar.`
-              : `Avisa dentro del plazo (hasta el ${fechaCorta(limiteDesistimiento(reserva.entrada, diaDeReserva(reserva)), true)}, ${reglaDeReserva(reserva, 'aviso_desistimiento_dias_habiles')} días hábiles antes de la llegada): no tiene costo.`}
+              : `Está dentro del plazo (hasta el ${fechaCorta(limiteDesistimiento(reserva.entrada, diaDeReserva(reserva)), true)}, ${reglaDeReserva(reserva, 'aviso_desistimiento_dias_habiles')} días hábiles antes de la llegada): desistir no tiene costo.`}
         </p>
         <div className="mt-6 flex justify-end gap-3">
           <Boton variante="secundario" onClick={onCerrar} autoFocus>
@@ -123,6 +152,7 @@ function DialogoDesistir({ reserva, onCerrar }) {
             variante="peligro"
             onClick={() => {
               desistirReserva(reserva.codigo)
+              onDesistida({ codigo: reserva.codigo, casa: reserva.casa.nombre, fechas: rangoFechas(reserva.entrada, reserva.salida), cargo })
               onCerrar()
             }}
           >
@@ -130,6 +160,6 @@ function DialogoDesistir({ reserva, onCerrar }) {
           </Boton>
         </div>
       </div>
-    </div>
+    </dialog>
   )
 }

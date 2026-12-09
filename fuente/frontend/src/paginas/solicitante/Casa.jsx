@@ -3,9 +3,9 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, BedDouble, Check, MapPin, Users } from 'lucide-react'
 import { REGIONES } from '../../datos/casas.js'
 import { misReservas, obtenerCasa, ocupacionesDe, nochesLiberadas, useDatos } from '../../datos/servicio.js'
-import { rangoFechas } from '../../lib/fechas.js'
+import { nombreMes, rangoFechas } from '../../lib/fechas.js'
 import { pesos, plural } from '../../lib/formato.js'
-import { PARAMETROS, condicionesDeUso, TRAMOS, nochesNoDisponibles, noches, tarifaPara, tramoDe, validarFechas } from '../../lib/reglas.js'
+import { PARAMETROS, condicionesDeUso, TRAMOS, desistimientoConCargo, mesesSinCupo, nochesNoDisponibles, noches, tarifaPara, tramoDe, validarFechas } from '../../lib/reglas.js'
 import { Calendario } from '../../componentes/Calendario.jsx'
 import { rutaFoto } from '../../componentes/fotos.js'
 import { Aviso, Boton, Tarjeta } from '../../componentes/ui.jsx'
@@ -32,7 +32,9 @@ export function Casa() {
   const salida = p.get('salida')
   const noDisponibles = nochesNoDisponibles(ocupacionesDe(casa.id))
   const liberadas = nochesLiberadas(casa.id)
-  const errores = entrada && salida ? validarFechas({ entrada, salida, noDisponibles, reservasUsuario: misReservas(usuario.id), calidad: usuario.calidad, liberadas }) : []
+  const mias = misReservas(usuario.id)
+  const sinCupo = mesesSinCupo(mias)
+  const errores = entrada && salida ? validarFechas({ entrada, salida, noDisponibles, reservasUsuario: mias, calidad: usuario.calidad, liberadas }) : []
   const n = noches(entrada, salida)
   const region = REGIONES.find((r) => r.codigo === casa.region)?.nombre
   const tarifa = tarifaPara(casa, usuario)
@@ -132,10 +134,25 @@ export function Casa() {
           <Tarjeta className="p-5">
             <p>
               <span className="text-2xl font-bold text-tinta-900">{pesos(tarifa)}</span>
-              <span className="text-[15px] text-tinta-500"> por noche, toda la casa{usuario.grado ? ` · tarifa ${TRAMOS[tramoDe(usuario)].toLowerCase()}` : ''}</span>
+              <span className="text-[15px] text-tinta-500"> por noche, toda la casa</span>
             </p>
+            {usuario.grado && (
+              <p className="mt-1 text-[13px] text-tinta-500">
+                Su tarifa, la de los {TRAMOS[tramoDe(usuario)].toLowerCase()}: el precio depende de su grado en la escala de remuneraciones.
+              </p>
+            )}
+            {sinCupo.size > 0 && (
+              <div className="mt-3">
+                <Aviso>
+                  Ya tiene una reserva en {[...sinCupo].sort().map((m) => nombreMes(m + '-01')).join(' y ')}: se permite {PARAMETROS.reservas_por_mes === 1 ? 'una por mes' : `${PARAMETROS.reservas_por_mes} por mes`} (Art. 7), así que ese mes no se puede elegir para llegar.{' '}
+                  <Link to="/mis-reservas" className="font-medium underline">
+                    Ver mis reservas
+                  </Link>
+                </Aviso>
+              </div>
+            )}
             <div className="mt-4 border-t border-borde pt-4">
-              <Calendario noDisponibles={noDisponibles} entrada={entrada} salida={salida} onCambio={cambiarFechas} calidad={usuario.calidad} liberadas={liberadas} />
+              <Calendario noDisponibles={noDisponibles} entrada={entrada} salida={salida} onCambio={cambiarFechas} calidad={usuario.calidad} liberadas={liberadas} mesesSinCupo={sinCupo} />
             </div>
 
             {entrada && salida && (
@@ -157,6 +174,11 @@ export function Casa() {
                       <dd>{pesos(tarifa * n)}</dd>
                     </div>
                   </dl>
+                )}
+                {errores.length === 0 && desistimientoConCargo(entrada) && (
+                  <Aviso>
+                    Para estas fechas ya pasó el plazo para desistir sin costo ({PARAMETROS.aviso_desistimiento_dias_habiles} días hábiles antes de la llegada): si reserva y después desiste o no se presenta, paga la estadía completa ({pesos(tarifa * n)}).
+                  </Aviso>
                 )}
               </div>
             )}

@@ -1,6 +1,6 @@
 // Etapa 3 · Gestión posterior: el encargado reenvía, desiste a nombre de la persona y registra
 // el acta firmada; todo queda en el historial.
-import { PERSONAS, ingresar } from '../ayudas.mjs'
+import { PERSONAS, elegirFechas, ingresar } from '../ayudas.mjs'
 
 const anchoSobrante = (p) => p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
 
@@ -11,16 +11,16 @@ async function reservaDeJubilado(p, BASE) {
   await p.getByRole('button', { name: 'Buscar en la nómina' }).click()
   await p.getByLabel('Casa').selectOption({ index: 1 })
   await p.getByRole('button', { name: 'Ver calendario y reservar' }).click()
-  await p.locator('button[aria-pressed]:enabled').first().click()
-  await p.locator('button[aria-pressed="false"]:enabled').first().click()
+  // La primera noche libre, a pocos días: así se prueba el cobro por desistir fuera de plazo.
+  await elegirFechas(p, '2026-11-26')
   await p.getByRole('button', { name: 'Continuar' }).click()
   await p.getByRole('button', { name: 'Continuar' }).click()
   await p.getByRole('radio', { name: /Transferencia electrónica/ }).click()
-  await p.getByRole('button', { name: 'Entendido, cerrar' }).click()
   await p.getByRole('radio', { name: 'Por teléfono' }).check()
   await p.getByLabel('Tipo de respaldo').selectOption('correo')
   await p.getByLabel('Referencia').fill('Correo del 24-11, asunto Reserva')
   await p.getByRole('checkbox', { name: /me pidió esta reserva/ }).check()
+  await p.getByRole('checkbox', { name: /sabe que, si desiste/ }).check()
   await p.getByRole('button', { name: 'Confirmar reserva' }).click()
   await p.waitForURL(/\/gestion\/reserva\//)
 }

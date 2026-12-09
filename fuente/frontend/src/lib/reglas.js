@@ -238,6 +238,16 @@ export function validarFechas({ entrada, salida, noDisponibles, reservasUsuario 
   return errores
 }
 
+/**
+ * Meses (AAAA-MM) en que la persona ya tiene el máximo de reservas (Art. 7): no puede llegar en
+ * ellos. El calendario los marca antes de que la persona elija, en vez de avisarlo como error.
+ */
+export function mesesSinCupo(reservasUsuario = [], hoy = hoyISO()) {
+  const cuenta = {}
+  for (const r of reservasUsuario) if (vigente(r, hoy)) cuenta[mesDe(r.entrada)] = (cuenta[mesDe(r.entrada)] ?? 0) + 1
+  return new Set(Object.keys(cuenta).filter((m) => cuenta[m] >= PARAMETROS.reservas_por_mes))
+}
+
 export const noches = (entrada, salida) => (entrada && salida ? Math.max(0, diasEntre(entrada, salida)) : 0)
 
 /**
@@ -251,6 +261,9 @@ export const limiteDesistimiento = (entrada, dia = hoyISO()) => restarDiasHabile
  * después se paga el valor total de la estadía (Memo 6188/2026; el reglamento
  * propuesto cobraba una noche con menos de 7 días corridos, Art. 10 a).
  */
+/** Reservando hoy para llegar `entrada`, ¿ya pasó el plazo para desistir sin costo? */
+export const desistimientoConCargo = (entrada, hoy = hoyISO()) => Boolean(entrada) && hoy > limiteDesistimiento(entrada, hoy)
+
 export function cargoDesistimiento(reserva, hoy = hoyISO()) {
   return hoy <= limiteDesistimiento(reserva.entrada, diaDeReserva(reserva)) ? 0 : reserva.total
 }

@@ -1,13 +1,13 @@
 import { Link, useSearchParams } from 'react-router-dom'
 import { Users } from 'lucide-react'
 import { REGIONES } from '../../datos/casas.js'
-import { listarCasas, postulacionAbierta, postulacionDe, sorteoVigente, useDatos } from '../../datos/servicio.js'
+import { listarCasas, misReservas, nochesLiberadas, ocupacionesDe, postulacionAbierta, postulacionDe, sorteoVigente, useDatos } from '../../datos/servicio.js'
 import { inicioTemporada, puedePostular } from '../../lib/sorteo.js'
-import { fechaLarga, rangoFechas } from '../../lib/fechas.js'
+import { fechaLarga, hoyISO, rangoFechas, sumarDias } from '../../lib/fechas.js'
 import { pesos, plural } from '../../lib/formato.js'
-import { PARAMETROS, fraseTemporada, tarifaPara } from '../../lib/reglas.js'
+import { PARAMETROS, fraseTemporada, limiteReserva, nochesNoDisponibles, noches, tarifaPara, validarFechas } from '../../lib/reglas.js'
 import { rutaFoto } from '../../componentes/fotos.js'
-import { Campo, claseEntrada } from '../../componentes/ui.jsx'
+import { Aviso, Campo, claseEntrada } from '../../componentes/ui.jsx'
 import { useSesion } from '../../componentes/Perfil.jsx'
 
 const nombreRegion = (c) => REGIONES.find((r) => r.codigo === c)?.nombre ?? ''
@@ -17,16 +17,34 @@ export function Buscar() {
   const { usuario } = useSesion()
   const [p, setP] = useSearchParams()
   const region = p.get('region') ?? ''
+  const entrada = p.get('entrada') ?? ''
+  const salida = p.get('salida') ?? ''
+  const hoy = hoyISO()
 
-  const fijar = (v) => {
+  const fijar = (clave, v) => {
     const n = new URLSearchParams(p)
-    if (v) n.set('region', v)
-    else n.delete('region')
+    if (v) n.set(clave, v)
+    else n.delete(clave)
+    // Una salida que ya no queda después de la llegada se descarta.
+    if (clave === 'entrada' && v && n.get('salida') && n.get('salida') <= v) n.delete('salida')
     setP(n, { replace: true })
   }
 
-  // Fechas y personas se eligen en la ficha de cada casa, con su calendario.
-  const resultados = listarCasas().filter((c) => !region || c.region === region)
+  // Con llegada y salida, cada casa dice si está libre. Las reglas que no dependen de la casa
+  // (anticipación, mes con reserva, temporada alta) se avisan una vez, arriba.
+  const mias = misReservas(usuario.id)
+  const conFechas = Boolean(entrada && salida)
+  const generales = conFechas ? validarFechas({ entrada, salida, noDisponibles: new Set(), reservasUsuario: mias, calidad: usuario.calidad }) : []
+  const libre = (c) =>
+    validarFechas({ entrada, salida, noDisponibles: nochesNoDisponibles(ocupacionesDe(c.id)), reservasUsuario: mias, calidad: usuario.calidad, liberadas: nochesLiberadas(c.id) }).length === 0
+  const marcar = conFechas && generales.length === 0
+  const casas = listarCasas()
+    .filter((c) => !region || c.region === region)
+    .map((c) => ({ ...c, libre: marcar ? libre(c) : null }))
+  // Las libres primero; dentro de cada grupo se mantiene el orden de siempre.
+  const resultados = marcar ? [...casas.filter((c) => c.libre), ...casas.filter((c) => !c.libre)] : casas
+  const libres = casas.filter((c) => c.libre).length
+  const destino = (c) => `/casa/${c.id}` + (conFechas ? `?${new URLSearchParams({ entrada, salida })}` : '')
 
   return (
     <>
@@ -39,24 +57,42 @@ export function Buscar() {
       <AvisoSorteo usuario={usuario} />
 
       <div className="mt-5 rounded-xl border border-borde bg-white p-4" role="search">
-        <Campo etiqueta="Región" className="max-w-sm">
-          <select className={claseEntrada} value={region} onChange={(e) => fijar(e.target.value)}>
-            <option value="">Todas las regiones</option>
-            {REGIONES.filter((r) => listarCasas().some((c) => c.region === r.codigo)).map((r) => (
-              <option key={r.codigo} value={r.codigo}>
-                {r.nombre}
-              </option>
-            ))}
-          </select>
-        </Campo>
-        <p className="mt-2 text-[13px] text-tinta-500">Elija una casa para ver su calendario de disponibilidad y reservar.</p>
+        <div className="grid gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
+          <Campo etiqueta="Región">
+            <select className={claseEntrada} value={region} onChange={(e) => fijar('region', e.target.value)}>
+              <option value="">Todas las regiones</option>
+              {REGIONES.filter((r) => listarCasas().some((c) => c.region === r.codigo)).map((r) => (
+                <option key={r.codigo} value={r.codigo}>
+                  {r.nombre}
+                </option>
+              ))}
+            </select>
+          </Campo>
+          <Campo etiqueta="Llegada (opcional)">
+            <input type="date" className={claseEntrada} min={sumarDias(hoy, 1)} max={limiteReserva(hoy, usuario.calidad)} value={entrada} onChange={(e) => fijar('entrada', e.target.value)} />
+          </Campo>
+          <Campo etiqueta="Salida (opcional)">
+            <input type="date" className={claseEntrada} min={entrada ? sumarDias(entrada, 1) : sumarDias(hoy, 2)} value={salida} onChange={(e) => fijar('salida', e.target.value)} />
+          </Campo>
+        </div>
+        <p className="mt-2 text-[13px] text-tinta-500">
+          {conFechas
+            ? `${rangoFechas(entrada, salida)}, ${plural(noches(entrada, salida), 'noche', 'noches')}. Las casas libres en esas fechas aparecen primero.`
+            : 'Con llegada y salida le mostramos qué casas están libres. Sin fechas, elija una casa para ver su calendario.'}
+        </p>
+        {generales.length > 0 && (
+          <div className="mt-3">
+            <Aviso>{generales.join(' ')}</Aviso>
+          </div>
+        )}
       </div>
 
       <div className="mt-6 flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-lg font-semibold text-tinta-900">
           {plural(resultados.length, 'casa', 'casas')}
+          {marcar && <span className="font-normal text-tinta-500"> · {libres === 1 ? '1 libre' : `${libres} libres`} en esas fechas</span>}
         </h2>
-        {region && (
+        {(region || entrada || salida) && (
           <button type="button" className="text-sm font-medium text-verde-700 hover:underline" onClick={() => setP({}, { replace: true })}>
             Ver todas
           </button>
@@ -71,13 +107,18 @@ export function Buscar() {
         <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {resultados.map((c) => (
             <li key={c.id}>
-              <Link to={`/casa/${c.id}`} className="group block overflow-hidden rounded-xl border border-borde bg-white transition-shadow hover:shadow-md">
+              <Link to={destino(c)} className="group block overflow-hidden rounded-xl border border-borde bg-white transition-shadow hover:shadow-md">
                 <div className="aspect-[16/10] overflow-hidden bg-stone-200">
                   <img src={rutaFoto(c.fotos[0])} alt="" loading="lazy" className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
                 </div>
                 <div className="p-4">
                   <h3 className="text-[17px] font-semibold text-tinta-900">{c.nombre}</h3>
                   <p className="text-sm text-tinta-500">{nombreRegion(c.region)}</p>
+                  {c.libre !== null && (
+                    <p className={`mt-2 text-sm font-medium ${c.libre ? 'text-verde-700' : 'text-tinta-500'}`}>
+                      {c.libre ? 'Libre en esas fechas' : 'Ocupada en esas fechas: vea su calendario'}
+                    </p>
+                  )}
                   <div className="mt-3 flex items-end justify-between">
                     <span className="flex items-center gap-1.5 text-sm text-tinta-500">
                       <Users className="size-4" aria-hidden /> Hasta {c.capacidad}
